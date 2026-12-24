@@ -146,8 +146,26 @@ tr.clickable:hover{background:#fafaf9}
 #lightbox{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:70;display:grid;place-items:center;padding:20px}
 #lightbox img{max-width:100%;max-height:80dvh;border-radius:8px}
 #lightbox .lb-actions{position:absolute;top:calc(12px + var(--safe-t));right:12px;display:flex;gap:8px}
-.compare{overflow:auto}
+.compare-filters{margin:0 0 10px}
+.compare{overflow:auto;max-height:min(72vh,780px)}
 .compare td,.compare th{font-size:12px}
+.compare table{min-width:640px}
+.compare thead th{position:sticky;top:0;z-index:3;background:#fafaf9;box-shadow:0 1px 0 var(--line)}
+.compare td.item,.compare th:first-child{white-space:normal;min-width:240px}
+.compare td.val{text-align:center;white-space:nowrap;vertical-align:middle}
+.compare tbody tr.compare-item:hover td{background:#fafaf9}
+.compare tbody tr.compare-changed td{background:#fff7ed}
+.compare tbody tr.compare-changed:hover td{background:#ffedd5}
+.compare tbody tr.compare-changed td.item{box-shadow:inset 3px 0 0 #d97706}
+.compare-sec td{background:#292524;color:#fafaf9;padding:10px 12px;border-bottom:0;white-space:normal}
+.compare-sec-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.compare-sec-h strong{font-size:13px;letter-spacing:.01em}
+.compare .code{color:var(--accent);font-weight:750;margin-right:6px}
+.pill.empty{background:#f5f5f4;color:#a8a29e;font-weight:650}
+.pill.svc{background:#f5f5f4;color:var(--ink)}
+.pill.changed{background:#ffedd5;color:#9a3412}
+.pill.rectify{background:#44403c;color:#fde68a;border:1px solid #57534e}
+.q-print-status{margin-top:6px;font-weight:700}
 .muted{color:var(--mute)}
 .row-actions{display:flex;gap:6px;flex-wrap:wrap}
 .tmpl-q{padding:10px 0;border-top:1px solid var(--line)}
@@ -170,6 +188,10 @@ tr.clickable:hover{background:#fafaf9}
   main{padding:0;max-width:none}
   .card,.sec{box-shadow:none;break-inside:avoid}
   .print-only{display:block!important}
+  .compare{max-height:none;overflow:visible}
+  .compare thead th{position:static;box-shadow:none}
+  .compare-sec td,.pill,.compare tbody tr.compare-changed td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .compare tbody tr.compare-sec,.compare tbody tr.compare-item{break-inside:avoid}
 }
 .print-only{display:none}
 </style>
@@ -237,7 +259,7 @@ tr.clickable:hover{background:#fafaf9}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const APP_VER = "2026-12-25.2";
+const APP_VER = "2026-12-25.3";
 const SB_URL = "https://bhhpyhocacoldqiaxdql.supabase.co";
 const SB_KEY = "sb_publishable_xem6cdCls26YXIsd_ITGlw_DyXCkKqW";
 const DOMAINS = ["@snaplog.app", "@snaplog.online"];
@@ -253,6 +275,7 @@ let me = null, fsmUser = null;
 let sections = [], questions = [], units = [], visits = [], answers = [], photos = [];
 let tab = "dashboard";
 let unitId = null, visitId = null, compareOn = false;
+let compareFilter = "all";
 let dashFilter = { estate: "all", risk: "all" };
 let unitFilter = { q: "", estate: "all", risk: "all", status: "all", block: "all", sort: "priority" };
 let collapsed = {};
@@ -275,6 +298,25 @@ function fmtMonth(ym){
   if(!ym) return "—";
   const [y,m] = ym.split("-").map(Number);
   return `${MONTHS[m-1]} ${y}`;
+}
+function fmtServiceDate(raw){
+  if(!raw) return "";
+  if(/^\d{4}-\d{2}$/.test(raw)) return fmtMonth(raw);
+  if(/^\d{4}-\d{2}-\d{2}/.test(raw)) return fmtMonth(String(raw).slice(0,7));
+  return String(raw);
+}
+function statusPill(status){
+  if(!status) return `<span class="pill empty">—</span>`;
+  const map = { pass:["pass","✓ Pass"], fail:["fail","✗ Fail"], pending:["pending","Pending"], na:["na","N/A"] };
+  const m = map[status];
+  if(!m) return `<span class="pill empty">${esc(status)}</span>`;
+  return `<span class="pill ${m[0]}">${m[1]}</span>`;
+}
+function serviceDatePill(raw){
+  if(!raw) return "";
+  const ym = /^\d{4}-\d{2}/.test(raw) ? String(raw).slice(0,7) : "";
+  const overdue = ym && serviceOverdue(ym);
+  return `<span class="pill ${overdue ? "overdue" : "svc"}">${esc(fmtServiceDate(raw))}${overdue ? " · overdue" : ""}</span>`;
 }
 function addDaysISO(iso, days){
   const d = new Date(iso + "T00:00:00");
@@ -485,11 +527,11 @@ function readHash(){
   }
 }
 function goTab(next){
-  tab = next; unitId = null; compareOn = false;
+  tab = next; unitId = null; compareOn = false; compareFilter = "all";
   setHash(); render();
 }
 function openUnit(id){
-  unitId = id; tab = "units"; compareOn = false;
+  unitId = id; tab = "units"; compareOn = false; compareFilter = "all";
   const vs = visitsFor(id);
   visitId = vs.length ? vs[vs.length-1].id : null;
   setHash(); render();
@@ -880,18 +922,66 @@ function renderUnit(){
     ${!v ? `<div class="card empty">No inspection yet. Start the first visit to fill the checklist.</div>` : (compareOn ? renderCompare(u, vs) : renderChecklist(u, v))}
   `;
 }
+function compareAnswerKey(q, v){
+  const a = answerOf(v.id, q.id);
+  if(!a) return "";
+  if(q.input_type === "date_mmyyyy") return `${a.status || ""}|${a.service_date || ""}`;
+  return a.status || "";
+}
+function compareChanged(q, vs){
+  if(vs.length < 2) return false;
+  const keys = vs.map(v => compareAnswerKey(q, v));
+  return keys.some(k => k !== keys[0]);
+}
+function compareOpen(q, vs){
+  return vs.some(v => {
+    const a = answerOf(v.id, q.id);
+    if(!a) return false;
+    if(a.status === "fail" || a.status === "pending") return true;
+    if(q.input_type === "date_mmyyyy" && a.service_date){
+      const ym = String(a.service_date).slice(0,7);
+      if(serviceOverdue(ym)) return true;
+    }
+    return false;
+  });
+}
+function compareVisible(q, vs){
+  if(compareFilter !== "open") return true;
+  return compareOpen(q, vs) || compareChanged(q, vs);
+}
+function compareCell(q, v){
+  const a = answerOf(v.id, q.id);
+  if(q.input_type === "date_mmyyyy"){
+    const bits = [];
+    if(a?.service_date) bits.push(serviceDatePill(a.service_date));
+    if(a?.status) bits.push(statusPill(a.status));
+    if(!bits.length) bits.push(statusPill(null));
+    return `<td class="val">${bits.join(" ")}</td>`;
+  }
+  return `<td class="val">${statusPill(a?.status)}</td>`;
+}
 function renderCompare(u, vs){
-  const qs = activeQuestions();
-  return `<div class="card compare"><table><thead><tr><th>Item</th>${vs.map(v => `<th>${fmtDate(v.visit_date)}</th>`).join("")}</tr></thead><tbody>
-    ${qs.map(q => {
-      const s = secById(q.section_id);
-      return `<tr><td>${esc((s?.code||"") + q.code)} ${esc(q.prompt)}</td>${vs.map(v => {
-        const a = answerOf(v.id, q.id);
-        if(q.input_type === "date_mmyyyy") return `<td>${esc(a?.service_date || a?.status || "—")}</td>`;
-        return `<td>${esc(a?.status || "—")}</td>`;
-      }).join("")}</tr>`;
-    }).join("")}
-  </tbody></table></div>`;
+  const secs = sections.slice().sort((a,b) => a.sort_order - b.sort_order);
+  const colCount = 1 + vs.length;
+  const rows = [];
+  let shown = 0;
+  for(const s of secs){
+    const qs = questions.filter(q => q.section_id === s.id && q.active).sort((a,b) => a.sort_order - b.sort_order);
+    const visible = qs.filter(q => compareVisible(q, vs));
+    if(!visible.length) continue;
+    rows.push(`<tr class="compare-sec"><td colspan="${colCount}"><div class="compare-sec-h"><strong>${esc(s.code)}. ${esc(s.title)}</strong>${s.rectify_label ? `<span class="pill rectify">${esc(s.rectify_label)}</span>` : ""}</div></td></tr>`);
+    for(const q of visible){
+      shown++;
+      const changed = compareChanged(q, vs);
+      rows.push(`<tr class="compare-item${changed ? " compare-changed" : ""}"><td class="item"><span class="code">${esc((s.code || "") + q.code)}</span>${esc(q.prompt)}${changed ? ` <span class="pill changed">Changed</span>` : ""}</td>${vs.map(v => compareCell(q, v)).join("")}</tr>`);
+    }
+  }
+  return `
+    <div class="compare-filters no-print chips">
+      <button class="chip ${compareFilter==="all"?"on":""}" data-compare-filter="all" type="button">All items</button>
+      <button class="chip ${compareFilter==="open"?"on":""}" data-compare-filter="open" type="button">Open &amp; Changed only</button>
+    </div>
+    <div class="card compare">${shown ? `<table><thead><tr><th>Item</th>${vs.map(v => `<th>${fmtDate(v.visit_date)}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>` : `<div class="empty">No open or changed items in these visits.</div>`}</div>`;
 }
 function renderChecklist(u, v){
   const secs = sections.filter(s => s.active).sort((a,b) => a.sort_order - b.sort_order);
@@ -921,6 +1011,7 @@ function renderQuestion(v, s, q){
     <div class="prompt"><span class="code">${esc(s.code + q.code)}</span>${esc(q.prompt)}
       ${q.help_url ? ` <a class="help" href="${esc(q.help_url)}" target="_blank" rel="noopener">SCDF</a>` : ""}
     </div>
+    <div class="print-only q-print-status">${q.input_type === "date_mmyyyy" && a.service_date ? serviceDatePill(a.service_date) + " " : ""}${statusPill(a.status)}</div>
     ${q.input_type === "date_mmyyyy" ? `
       <div class="q-extra">
         <div class="field"><label>Last service (YYYY-MM)</label><input type="month" data-svc="${q.id}" value="${esc(a.service_date || "")}"></div>
@@ -998,7 +1089,8 @@ function bindUnit(){
   $$("[data-back]").forEach(b => b.onclick = () => { unitId = null; setHash(); render(); });
   $$("[data-visit]").forEach(b => b.onclick = () => { visitId = b.dataset.visit; compareOn = false; render(); });
   const nv = $("#btn-new-visit"); if(nv) nv.onclick = startVisit;
-  const cmp = $("#btn-compare"); if(cmp) cmp.onclick = () => { compareOn = !compareOn; render(); };
+  const cmp = $("#btn-compare"); if(cmp) cmp.onclick = () => { compareOn = !compareOn; if(compareOn) compareFilter = "all"; render(); };
+  $$("[data-compare-filter]").forEach(b => b.onclick = () => { compareFilter = b.dataset.compareFilter; render(); });
   const ed = $("#btn-edit-unit"); if(ed) ed.onclick = () => editUnitModal(unitById(unitId));
   const pr = $("#btn-print"); if(pr) pr.onclick = () => window.print();
   const ex = $("#btn-export-unit"); if(ex) ex.onclick = exportUnit;
