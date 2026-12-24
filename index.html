@@ -237,7 +237,7 @@ tr.clickable:hover{background:#fafaf9}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const APP_VER = "2026-12-25.1";
+const APP_VER = "2026-12-25.2";
 const SB_URL = "https://bhhpyhocacoldqiaxdql.supabase.co";
 const SB_KEY = "sb_publishable_xem6cdCls26YXIsd_ITGlw_DyXCkKqW";
 const DOMAINS = ["@snaplog.app", "@snaplog.online"];
@@ -853,6 +853,7 @@ function renderTemplate(){
 }
 
 function currentVisit(){ return visits.find(v => v.id === visitId) || null; }
+function checkedByName(v){ return (v && v.checked_by_name) || "Ismail"; }
 function renderUnit(){
   const u = unitById(unitId);
   if(!u) return `<div class="card empty">Unit not found. <button class="btn" data-back type="button">Back</button></div>`;
@@ -944,7 +945,7 @@ function renderVisitFooter(u, v){
       <div class="field"><label>Visit date</label><input type="date" id="f-visit-date" value="${esc(v.visit_date)}"></div>
       <div class="field"><label>Next follow-up date</label><input type="date" id="f-next" value="${esc(v.next_followup_date || "")}"></div>
       <div class="field" style="grid-column:1/-1"><label>Remarks</label><textarea id="f-remarks" rows="3">${esc(v.remarks || "")}</textarea></div>
-      <div class="field"><label>Checked by name</label><input id="f-name" value="${esc(v.checked_by_name || fsmUser?.display_name || "")}"></div>
+      <div class="field"><label>Checked by name</label><input id="f-name" value="${esc(checkedByName(v))}"></div>
       <div class="field"><label>Appointment</label><input id="f-appt" value="${esc(v.checked_by_appointment || "FSM")}"></div>
       <div class="field"><label>Company / Unit</label><input id="f-co" value="${esc(v.checked_by_company || u.company_name || "")}"></div>
       <div class="field"><label>Sign-off date</label><input type="date" id="f-signed" value="${esc((v.signed_at || "").slice(0,10) || v.visit_date)}"></div>
@@ -1090,7 +1091,7 @@ async function saveVisitDetails(){
     visit_date: $("#f-visit-date").value || v.visit_date,
     next_followup_date: $("#f-next").value || null,
     remarks: $("#f-remarks").value || null,
-    checked_by_name: $("#f-name").value || null,
+    checked_by_name: ($("#f-name").value || "").trim() || "Ismail",
     checked_by_appointment: $("#f-appt").value || null,
     checked_by_company: $("#f-co").value || null,
     signature_data: signature || null,
