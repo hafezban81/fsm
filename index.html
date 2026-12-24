@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1C1917">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>FSM Fire Safety Checklist</title>
+<link rel="preconnect" href="https://bhhpyhocacoldqiaxdql.supabase.co">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231C1917'/%3E%3Cpath d='M32 8l18 7v14c0 12-7.4 22.4-18 27C21.4 51.4 14 41 14 29V15l18-7z' fill='%23B91C1C'/%3E%3Cpath d='M32 20c2.8 4.2 2.2 7.2.4 9.4 2.8-.4 5.6-2.6 6.6-6.2 2.6 3.6 3.4 7.2 2.2 10.6-1.4 4-5.2 6.6-9.2 6.6s-7.8-2.6-9.2-6.6c-1.4-3.8-.2-8.2 3.2-11.2.4 2.8 1.8 4.6 3.8 5.6C29.2 25.4 30 22.6 32 20z' fill='%23FEF3C7'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#F7F5F2; --card:#FFFFFF; --ink:#1C1917; --mute:#57534E; --line:#E7E5E4;
+  --header:#1C1917; --accent:#B91C1C; --accent-h:#991B1B; --accent-bar:#B91C1C;
+  --high-bg:#FEE2E2; --high:#B91C1C; --mid-bg:#FEF3C7; --mid:#B45309;
+  --low-bg:#ECFCCB; --low:#4D7C0F; --vac-bg:#F5F5F4; --vac:#78716C;
+  --overdue:#B91C1C; --soon:#D97706; --pending:#EA580C; --pass:#15803D; --na:#78716C;
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+  --shadow:0 1px 2px rgba(28,25,23,.06),0 8px 24px rgba(28,25,23,.04);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+a{color:var(--accent)}
+#login{min-height:100dvh;display:grid;place-items:center;padding:24px 16px;background:
+  radial-gradient(1200px 400px at 50% -80px,#7f1d1d33,transparent),var(--bg)}
+.login-card{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px 22px 22px;box-shadow:var(--shadow)}
+.login-mark{width:64px;height:64px;display:block;margin:0 auto 12px}
+.login-card h1{margin:0;text-align:center;font-size:22px;letter-spacing:-.02em}
+.login-card .sub{margin:6px 0 18px;text-align:center;color:var(--mute);font-size:13px}
+.login-card label{display:block;font-size:12px;font-weight:600;color:var(--mute);margin:0 0 6px}
+.login-card input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:12px;font-size:16px}
+.login-card input:focus{outline:2px solid #fecaca;border-color:var(--accent)}
+#login-err{min-height:1.3em;color:var(--accent);font-size:13px;margin:0 0 10px}
+.apps-row{display:flex;justify-content:center;gap:14px;margin-top:16px;font-size:13px}
+.apps-row a{color:var(--mute);text-decoration:none}
+.apps-row a:hover{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:30;background:var(--header);color:#fff;padding:calc(10px + var(--safe-t)) 12px 0}
+.top-row{display:flex;align-items:center;gap:10px;padding-bottom:10px}
+.brand-mark{width:34px;height:34px;flex:none}
+.brand{flex:1;min-width:0}
+.brand h1{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em}
+.brand small{display:block;color:#d6d3d1;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon-btn{border:1px solid #44403c;background:#292524;color:#fff;border-radius:10px;padding:7px 10px;font-size:13px}
+.accent-bar{height:3px;background:var(--accent-bar);margin:0 -12px}
+.tabs{display:none;gap:2px;overflow-x:auto}
+.tab{padding:10px 14px;color:#d6d3d1;border-bottom:2px solid transparent;white-space:nowrap;background:none;border-top:0;border-left:0;border-right:0}
+.tab.on{color:#fff;border-color:var(--accent)}
+main{max-width:1120px;margin:0 auto;padding:14px 12px calc(88px + var(--safe-b))}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + var(--safe-b))}
+.bottom-nav button{background:none;border:0;padding:6px 2px;color:var(--mute);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.bottom-nav button.on{color:var(--accent);font-weight:700}
+.bottom-nav .ico{font-size:16px;line-height:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.toolbar h2{margin:0;font-size:20px;flex:1}
+.btn{border:1px solid var(--line);background:#fff;border-radius:11px;padding:9px 12px;color:var(--ink)}
+.btn:hover{border-color:#d6d3d1}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-h);border-color:var(--accent-h)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:6px 9px;font-size:13px;border-radius:9px}
+.btn.danger{color:var(--accent);border-color:#fecaca}
+.btn:disabled{opacity:.55;cursor:default}
+.search{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:16px;margin-bottom:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font-size:13px;color:var(--mute)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.filters select,.field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:#fff}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.kpi{padding:14px;text-align:left;width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.kpi.hot{border-color:#fecaca;background:linear-gradient(180deg,#fff,#fff7f7)}
+.kpi .lbl{font-size:12px;color:var(--mute);font-weight:600}
+.kpi .num{font-size:26px;font-weight:750;letter-spacing:-.03em;margin-top:4px}
+.kpi .hint{font-size:12px;color:var(--mute);margin-top:4px}
+.bar{height:7px;background:#e7e5e4;border-radius:99px;overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;background:var(--accent)}
+.bar.ok>i{background:var(--pass)}
+.section-title{margin:18px 2px 8px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.pill{display:inline-flex;align-items:center;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700;letter-spacing:.01em}
+.pill.high{background:var(--high-bg);color:var(--high)}
+.pill.middle{background:var(--mid-bg);color:var(--mid)}
+.pill.low{background:var(--low-bg);color:var(--low)}
+.pill.vacant,.pill.unchecked{background:var(--vac-bg);color:var(--vac)}
+.pill.overdue{background:#FEE2E2;color:var(--overdue)}
+.pill.soon{background:#FFEDD5;color:var(--soon)}
+.pill.pending{background:#FFEDD5;color:var(--pending)}
+.pill.pass,.pill.cleared{background:#DCFCE7;color:var(--pass)}
+.pill.fail{background:#FEE2E2;color:var(--overdue)}
+.pill.na{background:var(--vac-bg);color:var(--na)}
+.pill.open{background:#FFEDD5;color:var(--pending)}
+.unit-card,.find-card,.sched-card{padding:12px 14px;margin-bottom:8px;cursor:pointer}
+.unit-card .top,.find-card .top,.sched-card .top{display:flex;gap:8px;align-items:flex-start}
+.unit-card .who,.find-card .who{flex:1;min-width:0}
+.unit-card .loc{font-weight:750}
+.unit-card .co,.find-card .co{color:var(--mute);font-size:13px;margin-top:2px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;color:var(--mute);font-size:12px}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:16px;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:#fafaf9;color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+tr.clickable{cursor:pointer}
+tr.clickable:hover{background:#fafaf9}
+.estate-grid{display:grid;gap:10px}
+.estate-card{padding:14px}
+.risk-row{display:grid;grid-template-columns:92px 1fr 48px;gap:8px;align-items:center;margin-top:8px;font-size:13px}
+.callout{padding:14px;background:#fff7ed;border:1px solid #fed7aa;border-radius:16px;color:#9a3412;margin-bottom:12px}
+.empty{padding:36px 16px;text-align:center;color:var(--mute)}
+.back{margin-bottom:10px}
+.unit-head{padding:14px;margin-bottom:10px}
+.unit-head h2{margin:0 0 4px;font-size:20px}
+.visit-bar{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.sec{margin-bottom:10px;overflow:hidden}
+.sec-h{width:100%;display:flex;gap:8px;align-items:center;padding:12px 14px;background:#fff;border:0;text-align:left}
+.sec-h .grow{flex:1}
+.sec-h small{display:block;color:var(--mute);font-weight:400}
+.q{padding:12px 14px;border-top:1px solid var(--line)}
+.q .prompt{font-weight:600}
+.q .code{color:var(--accent);font-weight:750;margin-right:6px}
+.help{font-size:12px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.seg button{border:1px solid var(--line);background:#fafaf9;border-radius:10px;padding:10px 4px;font-size:13px;font-weight:650}
+.seg button.on.pass{background:#DCFCE7;border-color:#86efac;color:var(--pass)}
+.seg button.on.fail{background:#FEE2E2;border-color:#fca5a5;color:var(--overdue)}
+.seg button.on.pending{background:#FFEDD5;border-color:#fdba74;color:var(--pending)}
+.seg button.on.na{background:#F5F5F4;border-color:#d6d3d1;color:var(--na)}
+.q-extra{display:grid;gap:8px;margin-top:8px}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.thumbs img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.sign-wrap{border:1px dashed #d6d3d1;border-radius:12px;background:#fff;overflow:hidden}
+.sign-wrap canvas{width:100%;height:160px;display:block;touch-action:none;background:
+  linear-gradient(#fff,#fff),repeating-linear-gradient(0deg,transparent,transparent 27px,#f5f5f4 28px)}
+.footer-grid{display:grid;gap:10px}
+.field label{display:block;font-size:12px;font-weight:650;color:var(--mute);margin-bottom:4px}
+.modal{position:fixed;inset:0;background:rgba(28,25,23,.5);z-index:60;display:grid;place-items:end center;padding:12px}
+.modal .box{width:100%;max-width:520px;background:#fff;border-radius:18px 18px 12px 12px;padding:16px;max-height:90dvh;overflow:auto}
+.modal h3{margin:0 0 12px}
+.form-grid{display:grid;gap:10px}
+.check{display:flex;align-items:center;gap:8px}
+#toast{position:fixed;left:50%;bottom:calc(78px + var(--safe-b));transform:translateX(-50%);background:#1C1917;color:#fff;padding:10px 14px;border-radius:12px;z-index:80;max-width:90vw;display:none}
+#lightbox{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:70;display:grid;place-items:center;padding:20px}
+#lightbox img{max-width:100%;max-height:80dvh;border-radius:8px}
+#lightbox .lb-actions{position:absolute;top:calc(12px + var(--safe-t));right:12px;display:flex;gap:8px}
+.compare{overflow:auto}
+.compare td,.compare th{font-size:12px}
+.muted{color:var(--mute)}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap}
+.tmpl-q{padding:10px 0;border-top:1px solid var(--line)}
+.save-dot{font-size:12px;color:var(--mute)}
+@media (min-width:860px){
+  .tabs{display:flex}
+  .bottom-nav{display:none}
+  main{padding-bottom:32px}
+  .kpis{grid-template-columns:repeat(4,1fr)}
+  .filters{grid-template-columns:repeat(4,1fr)}
+  .estate-grid{grid-template-columns:1fr 1fr}
+  .footer-grid{grid-template-columns:1fr 1fr}
+  .modal{place-items:center}
+  .modal .box{border-radius:18px}
+  #toast{bottom:24px}
+}
+@media print{
+  header.top,.bottom-nav,.no-print,.visit-bar,.btn,.seg,.sign-wrap canvas{display:none!important}
+  body{background:#fff}
+  main{padding:0;max-width:none}
+  .card,.sec{box-shadow:none;break-inside:avoid}
+  .print-only{display:block!important}
+}
+.print-only{display:none}
+</style>
+</head>
+<body>
+<div id="login">
+  <form class="login-card" id="login-form">
+    <svg class="login-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1C1917"/><path d="M32 8l18 7v14c0 12-7.4 22.4-18 27C21.4 51.4 14 41 14 29V15l18-7z" fill="#B91C1C"/><path d="M32 20c2.8 4.2 2.2 7.2.4 9.4 2.8-.4 5.6-2.6 6.6-6.2 2.6 3.6 3.4 7.2 2.2 10.6-1.4 4-5.2 6.6-9.2 6.6s-7.8-2.6-9.2-6.6c-1.4-3.8-.2-8.2 3.2-11.2.4 2.8 1.8 4.6 3.8 5.6C29.2 25.4 30 22.6 32 20z" fill="#FEF3C7"/></svg>
+    <h1>FSM Fire Safety</h1>
+    <p class="sub">Half-yearly tenant inspection · SMIE &amp; AMK Pk1</p>
+    <label for="login-user">Username or email</label>
+    <input id="login-user" autocomplete="username" placeholder="admin or ismail" required>
+    <label for="login-pass">Password</label>
+    <input id="login-pass" type="password" autocomplete="current-password" required>
+    <p id="login-err"></p>
+    <button class="btn primary" style="width:100%" type="submit">Sign in</button>
+    <div class="apps-row">
+      <a href="https://snaplog.online">SnapLog</a>
+      <a href="https://photos.snaplog.online">Photos</a>
+    </div>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header class="top">
+    <div class="top-row">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#292524"/><path d="M32 8l18 7v14c0 12-7.4 22.4-18 27C21.4 51.4 14 41 14 29V15l18-7z" fill="#B91C1C"/><path d="M32 20c2.8 4.2 2.2 7.2.4 9.4 2.8-.4 5.6-2.6 6.6-6.2 2.6 3.6 3.4 7.2 2.2 10.6-1.4 4-5.2 6.6-9.2 6.6s-7.8-2.6-9.2-6.6c-1.4-3.8-.2-8.2 3.2-11.2.4 2.8 1.8 4.6 3.8 5.6C29.2 25.4 30 22.6 32 20z" fill="#FEF3C7"/></svg>
+      <div class="brand">
+        <h1>FSM Fire Safety</h1>
+        <small id="who-line">Half-yearly tenant inspection</small>
+      </div>
+      <button class="icon-btn" id="btn-apps" type="button">Apps</button>
+      <button class="icon-btn" id="btn-refresh" type="button">Refresh</button>
+      <button class="icon-btn" id="btn-logout" type="button">Out</button>
+    </div>
+    <div class="accent-bar"></div>
+    <nav class="tabs" id="desk-tabs">
+      <button class="tab" data-tab="dashboard">Dashboard</button>
+      <button class="tab" data-tab="units">Units</button>
+      <button class="tab" data-tab="followups">Follow-Ups</button>
+      <button class="tab" data-tab="schedule">Schedule</button>
+      <button class="tab" data-tab="template">Template</button>
+    </nav>
+  </header>
+  <main id="main"></main>
+  <nav class="bottom-nav" id="mob-tabs">
+    <button data-tab="dashboard"><span class="ico">▣</span>Dash</button>
+    <button data-tab="units"><span class="ico">⌂</span>Units</button>
+    <button data-tab="followups"><span class="ico">!</span>Follow</button>
+    <button data-tab="schedule"><span class="ico">▦</span>Plan</button>
+    <button data-tab="template"><span class="ico">☰</span>List</button>
+  </nav>
+</div>
+
+<div id="modal" class="modal" hidden></div>
+<div id="lightbox" hidden>
+  <div class="lb-actions">
+    <button class="btn sm" id="lb-del" type="button">Delete</button>
+    <button class="btn sm" id="lb-close" type="button">Close</button>
+  </div>
+  <img id="lb-img" alt="Inspection photo">
+</div>
+<div id="toast"></div>
+<input id="photo-input" type="file" accept="image/*" capture="environment" hidden>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const APP_VER = "2026-12-25.1";
+const SB_URL = "https://bhhpyhocacoldqiaxdql.supabase.co";
+const SB_KEY = "sb_publishable_xem6cdCls26YXIsd_ITGlw_DyXCkKqW";
+const DOMAINS = ["@snaplog.app", "@snaplog.online"];
+const PHOTO_BUCKET = "fsm-photos";
+const sb = window.supabase.createClient(SB_URL, SB_KEY);
+
+const $ = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => [...el.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+let me = null, fsmUser = null;
+let sections = [], questions = [], units = [], visits = [], answers = [], photos = [];
+let tab = "dashboard";
+let unitId = null, visitId = null, compareOn = false;
+let dashFilter = { estate: "all", risk: "all" };
+let unitFilter = { q: "", estate: "all", risk: "all", status: "all", block: "all", sort: "priority" };
+let collapsed = {};
+let photoTarget = null;
+let signedUrls = {};
+let saving = 0;
+let xlsxReady = null;
+
+function todayISO(){
+  const d = new Date();
+  const z = n => String(n).padStart(2,"0");
+  return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`;
+}
+function fmtDate(iso){
+  if(!iso) return "—";
+  const [y,m,d] = iso.split("-").map(Number);
+  return `${d} ${MONTHS[m-1]} ${y}`;
+}
+function fmtMonth(ym){
+  if(!ym) return "—";
+  const [y,m] = ym.split("-").map(Number);
+  return `${MONTHS[m-1]} ${y}`;
+}
+function addDaysISO(iso, days){
+  const d = new Date(iso + "T00:00:00");
+  d.setDate(d.getDate() + days);
+  const z = n => String(n).padStart(2,"0");
+  return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`;
+}
+function addMonthsISO(iso, months){
+  const d = new Date(iso + "T00:00:00");
+  const day = d.getDate();
+  d.setMonth(d.getMonth() + months);
+  if(d.getDate() < day) d.setDate(0);
+  const z = n => String(n).padStart(2,"0");
+  return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`;
+}
+function addWorkingDaysISO(iso, n){
+  const d = new Date(iso + "T00:00:00");
+  let left = n;
+  while(left > 0){
+    d.setDate(d.getDate() + 1);
+    const wd = d.getDay();
+    if(wd !== 0 && wd !== 6) left--;
+  }
+  const z = x => String(x).padStart(2,"0");
+  return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`;
+}
+function daysBetween(a, b){
+  return Math.round((new Date(b+"T00:00:00") - new Date(a+"T00:00:00")) / 86400000);
+}
+function monthsOld(ym){
+  if(!ym || !/^\d{4}-\d{2}$/.test(ym)) return 0;
+  const [y,m] = ym.split("-").map(Number);
+  const now = new Date();
+  return (now.getFullYear() - y) * 12 + (now.getMonth() + 1 - m);
+}
+function serviceOverdue(ym){ return monthsOld(ym) > 12; }
+function dueDateFor(section, visitDate){
+  if(!section) return visitDate;
+  if(!section.rectify_days) return visitDate;
+  if(section.is_working_days) return addWorkingDaysISO(visitDate, section.rectify_days);
+  if(section.rectify_days === 120) return addMonthsISO(visitDate, 4);
+  return addDaysISO(visitDate, section.rectify_days);
+}
+function toast(msg){
+  const t = $("#toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(toast._tm);
+  toast._tm = setTimeout(() => t.style.display = "none", 2400);
+}
+function riskKey(u){
+  if(u.is_vacant) return "vacant";
+  return u.risk_level || "unchecked";
+}
+function riskLabel(u){
+  const k = riskKey(u);
+  return ({high:"High Risk", middle:"Middle Risk", low:"Low Risk", vacant:"Vacant", unchecked:"Unchecked"})[k] || k;
+}
+function riskPill(u){
+  const k = riskKey(u);
+  return `<span class="pill ${k}">${esc(riskLabel(u))}</span>`;
+}
+function unitTitle(u){
+  return `${u.building || ""} ${u.unit_no || ""}`.trim();
+}
+function activeUnits(){ return units.filter(u => !u.archived); }
+function unitById(id){ return units.find(u => u.id === id); }
+function visitsFor(id){ return visits.filter(v => v.unit_id === id).sort((a,b) => a.visit_date.localeCompare(b.visit_date) || a.created_at.localeCompare(b.created_at)); }
+function latestVisit(id){
+  const vs = visitsFor(id);
+  return vs.length ? vs[vs.length - 1] : null;
+}
+function answersFor(vid){ return answers.filter(a => a.visit_id === vid); }
+function answerOf(vid, qid){ return answers.find(a => a.visit_id === vid && a.question_id === qid); }
+function photosFor(vid, qid){ return photos.filter(p => p.visit_id === vid && (!qid || p.question_id === qid)); }
+function qById(id){ return questions.find(q => q.id === id); }
+function secById(id){ return sections.find(s => s.id === id); }
+function activeQuestions(){ return questions.filter(q => q.active).sort((a,b) => {
+  const sa = secById(a.section_id)?.sort_order || 0, sb = secById(b.section_id)?.sort_order || 0;
+  return sa - sb || a.sort_order - b.sort_order;
+}); }
+function countsFor(vid){
+  const c = { pass:0, fail:0, pending:0, na:0, open:0 };
+  for(const a of answersFor(vid)){
+    if(a.status && c[a.status] != null) c[a.status]++;
+    if(a.status === "fail" || a.status === "pending") c.open++;
+  }
+  return c;
+}
+function findingsForUnit(u){
+  const v = latestVisit(u.id);
+  if(!v) return [];
+  return answersFor(v.id).filter(a => a.status === "fail" || a.status === "pending").map(a => {
+    const q = qById(a.question_id);
+    const s = q ? secById(q.section_id) : null;
+    return { unit:u, visit:v, answer:a, question:q, section:s };
+  });
+}
+function servicingAlertsFor(u){
+  const v = latestVisit(u.id);
+  if(!v) return [];
+  const out = [];
+  for(const q of questions.filter(q => q.input_type === "date_mmyyyy" && q.active)){
+    const a = answerOf(v.id, q.id);
+    if(a && a.service_date && serviceOverdue(a.service_date)){
+      out.push({ unit:u, visit:v, answer:a, question:q, section: secById(q.section_id) });
+    }
+  }
+  return out;
+}
+function unitStatus(u){
+  if(u.is_vacant) return "vacant";
+  const v = latestVisit(u.id);
+  if(!v) return "not_inspected";
+  const finds = findingsForUnit(u);
+  const overdueFind = finds.some(f => f.answer.due_date && f.answer.due_date < todayISO());
+  const overdueSvc = servicingAlertsFor(u).length > 0;
+  if(overdueFind || overdueSvc) return "overdue";
+  if(finds.length) return "open";
+  return "cleared";
+}
+function isInspected(u){ return !!latestVisit(u.id); }
+function matchesEstate(u, estate){ return estate === "all" || u.estate === estate; }
+function matchesRisk(u, risk){
+  if(risk === "all") return true;
+  if(risk === "vacant") return !!u.is_vacant;
+  if(risk === "unchecked") return !u.is_vacant && (u.risk_level === "unchecked" || !u.risk_level);
+  return !u.is_vacant && u.risk_level === risk;
+}
+
+async function fetchAll(table, order){
+  let q = sb.from(table).select("*");
+  if(order) q = q.order(order, { ascending: true });
+  const { data, error } = await q;
+  if(error) throw error;
+  return data || [];
+}
+async function loadAll(){
+  const [s, q, u, v, a, p] = await Promise.all([
+    fetchAll("fsm_sections", "sort_order"),
+    fetchAll("fsm_questions", "sort_order"),
+    fetchAll("fsm_units"),
+    fetchAll("fsm_visits"),
+    fetchAll("fsm_answers"),
+    fetchAll("fsm_photos")
+  ]);
+  sections = s; questions = q; units = u; visits = v; answers = a; photos = p;
+}
+async function lookupFsmUser(email){
+  const { data, error } = await sb.from("fsm_users").select("*").ilike("email", email).maybeSingle();
+  if(error) throw error;
+  return data;
+}
+async function afterLogin(user){
+  try{
+    const row = await lookupFsmUser(user.email || "");
+    if(!row){
+      await sb.auth.signOut();
+      showLogin("This account is not authorised for FSM Fire Safety. Ask Hafez to add you.");
+      return;
+    }
+    me = user; fsmUser = row;
+    $("#login").hidden = true;
+    $("#app").hidden = false;
+    $("#who-line").textContent = `${row.display_name || user.email} · ${row.role === "admin" ? "Admin" : "FSM"} · v${APP_VER}`;
+    await loadAll();
+    readHash();
+    render();
+  }catch(err){
+    console.error(err);
+    showLogin(err.message || "Could not load FSM data.");
+  }
+}
+function showLogin(msg){
+  me = null; fsmUser = null;
+  $("#app").hidden = true;
+  $("#login").hidden = false;
+  $("#login-err").textContent = msg || "";
+}
+async function signIn(username, password){
+  const u = username.trim().toLowerCase().replace(/\s+/g, "");
+  let r;
+  if(u.includes("@")) r = await sb.auth.signInWithPassword({ email: u, password });
+  else {
+    for(const d of DOMAINS){
+      r = await sb.auth.signInWithPassword({ email: u + d, password });
+      if(!r.error) break;
+    }
+  }
+  if(r.error) throw new Error("Wrong name or password.");
+  await afterLogin(r.data.user);
+}
+
+function setHash(){
+  const h = unitId ? `#unit/${unitId}` : `#${tab}`;
+  if(location.hash !== h) history.replaceState(null, "", h);
+}
+function readHash(){
+  const h = (location.hash || "#dashboard").slice(1);
+  if(h.startsWith("unit/")){
+    unitId = h.slice(5);
+    tab = "units";
+    const vs = visitsFor(unitId);
+    visitId = vs.length ? vs[vs.length-1].id : null;
+  } else {
+    unitId = null;
+    tab = ["dashboard","units","followups","schedule","template"].includes(h) ? h : "dashboard";
+  }
+}
+function goTab(next){
+  tab = next; unitId = null; compareOn = false;
+  setHash(); render();
+}
+function openUnit(id){
+  unitId = id; tab = "units"; compareOn = false;
+  const vs = visitsFor(id);
+  visitId = vs.length ? vs[vs.length-1].id : null;
+  setHash(); render();
+  window.scrollTo(0,0);
+}
+
+function bindChrome(){
+  $$("#desk-tabs .tab, #mob-tabs button").forEach(b => b.onclick = () => goTab(b.dataset.tab));
+}
+function render(){
+  bindChrome();
+  $$("#desk-tabs .tab, #mob-tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab && !unitId));
+  const main = $("#main");
+  if(unitId){ main.innerHTML = renderUnit(); bindUnit(); return; }
+  if(tab === "dashboard") main.innerHTML = renderDashboard();
+  else if(tab === "units") main.innerHTML = renderUnits();
+  else if(tab === "followups") main.innerHTML = renderFollowups();
+  else if(tab === "schedule") main.innerHTML = renderSchedule();
+  else main.innerHTML = renderTemplate();
+  bindMain();
+}
+
+function filteredDashUnits(){
+  return activeUnits().filter(u => matchesEstate(u, dashFilter.estate) && (dashFilter.risk === "all" || matchesRisk(u, dashFilter.risk)));
+}
+function renderDashboard(){
+  const list = filteredDashUnits();
+  const active = list.filter(u => !u.is_vacant);
+  const inspected = active.filter(isInspected);
+  const high = active.filter(u => u.risk_level === "high");
+  const highIns = high.filter(isInspected);
+  const openUnits = active.filter(u => findingsForUnit(u).length);
+  const overdueUnits = active.filter(u => unitStatus(u) === "overdue");
+  const svcUnits = active.filter(u => servicingAlertsFor(u).length);
+  const cov = active.length ? Math.round(inspected.length / active.length * 100) : 0;
+  const highPct = high.length ? Math.round(highIns.length / high.length * 100) : 0;
+  const urgent = active
+    .map(u => ({ u, st: unitStatus(u), v: latestVisit(u.id), finds: findingsForUnit(u) }))
+    .filter(x => x.st === "overdue" || x.st === "open")
+    .sort((a,b) => {
+      const da = soonestDue(a.u) || "9999";
+      const db = soonestDue(b.u) || "9999";
+      return da.localeCompare(db);
+    }).slice(0, 8);
+
+  return `
+    <div class="toolbar">
+      <h2>Management Dashboard</h2>
+      <button class="btn primary" id="btn-export-sum" type="button">Export Management Summary (.xlsx)</button>
+    </div>
+    <div class="chips">
+      ${["all","SMIE","AMK Pk1"].map(e => `<button class="chip ${dashFilter.estate===e?"on":""}" data-dash-estate="${e}">${e==="all"?"All estates":e}</button>`).join("")}
+    </div>
+    <div class="chips">
+      ${[["all","All risk"],["high","High Risk"],["middle","Middle Risk"],["low","Low Risk"]].map(([k,l]) => `<button class="chip ${dashFilter.risk===k?"on":""}" data-dash-risk="${k}">${l}</button>`).join("")}
+    </div>
+    <div class="kpis">
+      <button class="kpi" data-jump="units" type="button">
+        <div class="lbl">Total Units &amp; Coverage</div>
+        <div class="num">${inspected.length} / ${active.length}</div>
+        <div class="hint">${list.length} units in view · vacant excluded from coverage</div>
+        <div class="bar"><i style="width:${cov}%"></i></div>
+      </button>
+      <button class="kpi hot" data-jump="high" type="button">
+        <div class="lbl">High Risk Progress</div>
+        <div class="num">${highIns.length} / ${high.length}</div>
+        <div class="hint">${highPct}% of high-risk units inspected</div>
+        <div class="bar"><i style="width:${highPct}%"></i></div>
+      </button>
+      <button class="kpi" data-jump="followups" type="button">
+        <div class="lbl">Open Findings / Overdue</div>
+        <div class="num">${openUnits.length} / ${overdueUnits.length}</div>
+        <div class="hint">Units with open Fail/Pending · overdue items</div>
+      </button>
+      <button class="kpi" data-jump="svc" type="button">
+        <div class="lbl">Servicing Alerts</div>
+        <div class="num">${svcUnits.length}</div>
+        <div class="hint">Extinguisher or hosereel service older than 12 months</div>
+      </button>
+    </div>
+    <div class="section-title">Estate &amp; Risk Breakdown</div>
+    <div class="estate-grid">${["SMIE","AMK Pk1"].map(renderEstateCard).join("")}</div>
+    <div class="section-title">Block-by-Block Management</div>
+    ${renderBlockTable(list)}
+    <div class="section-title">Urgent Follow-Ups</div>
+    ${urgent.length ? urgent.map(x => unitCard(x.u)).join("") : `<div class="card empty">No open follow-ups in this filter.</div>`}
+  `;
+}
+function soonestDue(u){
+  const dates = findingsForUnit(u).map(f => f.answer.due_date).filter(Boolean).sort();
+  return dates[0] || null;
+}
+function renderEstateCard(estate){
+  const list = activeUnits().filter(u => u.estate === estate);
+  const rows = [
+    ["High", list.filter(u => !u.is_vacant && u.risk_level==="high")],
+    ["Middle", list.filter(u => !u.is_vacant && u.risk_level==="middle")],
+    ["Low", list.filter(u => !u.is_vacant && u.risk_level==="low")],
+    ["Vacant / Unchecked", list.filter(u => u.is_vacant || u.risk_level==="unchecked")]
+  ];
+  return `<div class="card estate-card"><strong>${esc(estate)}</strong> <span class="muted">${list.length} units</span>
+    ${rows.map(([lbl, arr]) => {
+      const ins = arr.filter(isInspected).length;
+      const pct = arr.length ? Math.round(ins/arr.length*100) : 0;
+      return `<div class="risk-row"><span>${lbl}</span><div class="bar"><i style="width:${pct}%"></i></div><span>${ins}/${arr.length}</span></div>`;
+    }).join("")}
+  </div>`;
+}
+function renderBlockTable(list){
+  const groups = {};
+  for(const u of list){
+    const k = `${u.estate}||${u.building}`;
+    (groups[k] ||= []).push(u);
+  }
+  const keys = Object.keys(groups).sort();
+  if(!keys.length) return `<div class="card empty">No units in this filter.</div>`;
+  return `<div class="table-wrap"><table><thead><tr>
+    <th>Estate</th><th>Block</th><th>Units</th><th>High Risk</th><th>Inspected</th><th>Cleared</th><th>Open / Overdue</th>
+  </tr></thead><tbody>
+    ${keys.map(k => {
+      const [estate, building] = k.split("||");
+      const arr = groups[k];
+      const high = arr.filter(u => !u.is_vacant && u.risk_level==="high").length;
+      const ins = arr.filter(isInspected).length;
+      const cleared = arr.filter(u => unitStatus(u)==="cleared").length;
+      const open = arr.filter(u => ["open","overdue"].includes(unitStatus(u))).length;
+      return `<tr class="clickable" data-block="${esc(building)}" data-estate="${esc(estate)}">
+        <td>${esc(estate)}</td><td>${esc(building)}</td><td>${arr.length}</td><td>${high}</td><td>${ins}</td><td>${cleared}</td><td>${open}</td>
+      </tr>`;
+    }).join("")}
+  </tbody></table></div>`;
+}
+
+function unitCard(u){
+  const v = latestVisit(u.id);
+  const c = v ? countsFor(v.id) : {pass:0,fail:0,pending:0};
+  const st = unitStatus(u);
+  const stPill = st==="overdue" ? `<span class="pill overdue">Overdue</span>`
+    : st==="open" ? `<span class="pill open">Needs follow-up</span>`
+    : st==="cleared" ? `<span class="pill cleared">Cleared</span>`
+    : st==="vacant" ? `<span class="pill vacant">Vacant</span>`
+    : `<span class="pill unchecked">Not inspected</span>`;
+  return `<article class="card unit-card" data-open-unit="${u.id}">
+    <div class="top">
+      <div class="who">
+        <div class="loc">${esc(unitTitle(u))}</div>
+        <div class="co">${esc(u.company_name || "—")} · ${esc(u.estate)}</div>
+      </div>
+      ${riskPill(u)}
+    </div>
+    ${u.trade_remarks ? `<div class="muted" style="margin-top:6px;font-size:13px">${esc(u.trade_remarks)}</div>` : ""}
+    <div class="meta">
+      ${stPill}
+      <span>${v ? "Visit " + fmtDate(v.visit_date) : "No visit yet"}</span>
+      <span>P ${c.pass} · F ${c.fail} · Pend ${c.pending}</span>
+      ${v && v.next_followup_date ? `<span>Next ${fmtDate(v.next_followup_date)}</span>` : ""}
+    </div>
+    <div class="row-actions" style="margin-top:10px">
+      <button class="btn primary sm" data-open-unit="${u.id}" type="button">${v ? "Open" : "Inspect"}</button>
+    </div>
+  </article>`;
+}
+
+function renderUnits(){
+  const blocks = [...new Set(activeUnits().filter(u => unitFilter.estate==="all" || u.estate===unitFilter.estate).map(u => u.building))].sort();
+  let list = activeUnits().filter(u => {
+    if(!matchesEstate(u, unitFilter.estate)) return false;
+    if(!matchesRisk(u, unitFilter.risk === "all" ? "all" : unitFilter.risk)) return false;
+    if(unitFilter.block !== "all" && u.building !== unitFilter.block) return false;
+    const st = unitStatus(u);
+    if(unitFilter.status === "overdue" && st !== "overdue") return false;
+    if(unitFilter.status === "followup" && !["open","overdue"].includes(st)) return false;
+    if(unitFilter.status === "cleared" && st !== "cleared") return false;
+    if(unitFilter.status === "none" && st !== "not_inspected") return false;
+    if(unitFilter.q){
+      const hay = `${u.company_name} ${u.unit_no} ${u.building} ${u.trade_remarks || ""} ${u.estate}`.toLowerCase();
+      if(!hay.includes(unitFilter.q.toLowerCase())) return false;
+    }
+    return true;
+  });
+  list = sortUnits(list);
+  return `
+    <div class="toolbar">
+      <h2>Units</h2>
+      <button class="btn primary" id="btn-add-unit" type="button">+ Add Unit</button>
+    </div>
+    <input class="search" id="unit-search" placeholder="Search company, unit, block, trade remarks" value="${esc(unitFilter.q)}">
+    <div class="chips">${["all","SMIE","AMK Pk1"].map(e => `<button class="chip ${unitFilter.estate===e?"on":""}" data-unit-estate="${e}">${e==="all"?"All":e}</button>`).join("")}</div>
+    <div class="chips">${[["all","All risk"],["high","High"],["middle","Middle"],["low","Low"],["unchecked","Unchecked"],["vacant","Vacant"]].map(([k,l]) => `<button class="chip ${unitFilter.risk===k?"on":""}" data-unit-risk="${k}">${l}</button>`).join("")}</div>
+    <div class="chips">${[["all","All status"],["overdue","Overdue"],["followup","Needs Follow-up"],["cleared","Cleared"],["none","Not Inspected"]].map(([k,l]) => `<button class="chip ${unitFilter.status===k?"on":""}" data-unit-status="${k}">${l}</button>`).join("")}</div>
+    <div class="filters">
+      <select id="unit-block"><option value="all">All blocks</option>${blocks.map(b => `<option ${unitFilter.block===b?"selected":""}>${esc(b)}</option>`).join("")}</select>
+      <select id="unit-sort">
+        <option value="priority" ${unitFilter.sort==="priority"?"selected":""}>Sort: Priority</option>
+        <option value="block" ${unitFilter.sort==="block"?"selected":""}>Sort: Block &amp; Unit</option>
+        <option value="latest" ${unitFilter.sort==="latest"?"selected":""}>Sort: Latest Visit</option>
+      </select>
+    </div>
+    <div class="muted" style="margin:0 0 8px">${list.length} units</div>
+    ${list.length ? list.map(unitCard).join("") : `<div class="card empty">No units match these filters.</div>`}
+  `;
+}
+function sortUnits(list){
+  const pri = { overdue:0, open:1, not_inspected:2, cleared:3, vacant:4 };
+  const riskPri = { high:0, middle:1, low:2, unchecked:3, vacant:4 };
+  return list.slice().sort((a,b) => {
+    if(unitFilter.sort === "latest"){
+      const da = latestVisit(a.id)?.visit_date || "";
+      const db = latestVisit(b.id)?.visit_date || "";
+      return db.localeCompare(da) || a.building.localeCompare(b.building) || a.unit_no.localeCompare(b.unit_no, undefined, {numeric:true});
+    }
+    if(unitFilter.sort === "block"){
+      return a.estate.localeCompare(b.estate) || a.building.localeCompare(b.building, undefined, {numeric:true}) || a.unit_no.localeCompare(b.unit_no, undefined, {numeric:true});
+    }
+    return (pri[unitStatus(a)] - pri[unitStatus(b)])
+      || (riskPri[riskKey(a)] - riskPri[riskKey(b)])
+      || a.building.localeCompare(b.building, undefined, {numeric:true})
+      || a.unit_no.localeCompare(b.unit_no, undefined, {numeric:true});
+  });
+}
+
+function allFindings(){
+  const out = [];
+  for(const u of activeUnits()){
+    if(u.is_vacant) continue;
+    out.push(...findingsForUnit(u));
+  }
+  return out;
+}
+function renderFollowups(){
+  const today = todayISO();
+  const soon = addDaysISO(today, 7);
+  const finds = allFindings();
+  const overdue = finds.filter(f => f.answer.due_date && f.answer.due_date < today).sort((a,b) => a.answer.due_date.localeCompare(b.answer.due_date));
+  const week = finds.filter(f => f.answer.due_date && f.answer.due_date >= today && f.answer.due_date <= soon).sort((a,b) => a.answer.due_date.localeCompare(b.answer.due_date));
+  const upcoming = finds.filter(f => !f.answer.due_date || f.answer.due_date > soon).sort((a,b) => (a.answer.due_date||"9999").localeCompare(b.answer.due_date||"9999"));
+  const svc = [];
+  for(const u of activeUnits()) if(!u.is_vacant) svc.push(...servicingAlertsFor(u));
+  return `
+    <div class="toolbar"><h2>Follow-Ups</h2></div>
+    <p class="muted">Open Fail and Pending items from each unit’s latest visit, plus overdue extinguisher and hosereel servicing.</p>
+    ${groupFind("Overdue", overdue, "overdue")}
+    ${groupFind("Due Within 7 Days", week, "soon")}
+    ${groupFind("Upcoming", upcoming, "pending")}
+    <div class="section-title">Servicing older than 12 months</div>
+    ${svc.length ? svc.map(s => findCard(s, true)).join("") : `<div class="card empty">No overdue servicing alerts.</div>`}
+  `;
+}
+function groupFind(title, arr, kind){
+  return `<div class="section-title">${title} · ${arr.length}</div>` + (arr.length ? arr.map(f => findCard(f, false, kind)).join("") : `<div class="card empty">None</div>`);
+}
+function findCard(f, servicing, kind){
+  const due = servicing ? f.answer.service_date : f.answer.due_date;
+  const today = todayISO();
+  let days = "";
+  if(!servicing && f.answer.due_date){
+    const n = daysBetween(today, f.answer.due_date);
+    days = n < 0 ? `${Math.abs(n)} days overdue` : n === 0 ? "Due today" : `${n} days left`;
+  } else if(servicing){
+    days = `${monthsOld(f.answer.service_date)} months since service`;
+  }
+  const st = servicing ? "overdue" : (f.answer.status || "");
+  return `<article class="card find-card" data-open-unit="${f.unit.id}">
+    <div class="top">
+      <div class="who">
+        <div class="loc">${esc(unitTitle(f.unit))}</div>
+        <div class="co">${esc(f.unit.company_name)} · ${esc(f.unit.estate)}</div>
+      </div>
+      ${riskPill(f.unit)}
+    </div>
+    <div style="margin-top:8px"><span class="code">${esc((f.section?.code||"") + (f.question?.code||""))}</span> ${esc(f.question?.prompt || "")}</div>
+    <div class="meta">
+      <span class="pill ${st}">${servicing ? "Servicing overdue" : (f.answer.status === "fail" ? "Fail" : "Pending")}</span>
+      <span>${servicing ? "Last service " + fmtMonth(due) : "Due " + fmtDate(due)}</span>
+      <span>${esc(days)}</span>
+    </div>
+    <div class="row-actions" style="margin-top:10px">
+      <button class="btn primary sm" data-open-unit="${f.unit.id}" type="button">Open Unit / Start Follow-Up</button>
+    </div>
+  </article>`;
+}
+
+function renderSchedule(){
+  const today = todayISO();
+  const weekEnd = addDaysISO(today, 7);
+  const items = [];
+  for(const u of activeUnits()){
+    const v = latestVisit(u.id);
+    if(v && v.next_followup_date) items.push({ u, v, date: v.next_followup_date });
+  }
+  items.sort((a,b) => a.date.localeCompare(b.date) || a.u.building.localeCompare(b.u.building));
+  const unscheduled = activeUnits().filter(u => {
+    if(u.is_vacant) return false;
+    const v = latestVisit(u.id);
+    return v && !v.next_followup_date && (findingsForUnit(u).length || servicingAlertsFor(u).length);
+  }).sort((a,b) => (unitStatus(a)==="overdue"?0:1) - (unitStatus(b)==="overdue"?0:1) || a.building.localeCompare(b.building, undefined, {numeric:true}));
+  const groups = [
+    ["Overdue revisits", items.filter(i => i.date < today)],
+    ["Today", items.filter(i => i.date === today)],
+    ["This Week", items.filter(i => i.date > today && i.date <= weekEnd)],
+    ["Later", items.filter(i => i.date > weekEnd)]
+  ];
+  return `
+    <div class="toolbar"><h2>Work Schedule</h2></div>
+    <div class="callout">Ismail’s full Half-Yearly SMIE &amp; AMK Pk1 inspection calendar will integrate into this tab in Phase 2. Until then, this tab lists saved revisit dates and any inspected units that still have open findings but no next visit date.</div>
+    <div class="section-title">Open findings, no revisit date · ${unscheduled.length}</div>
+    ${unscheduled.length ? unscheduled.map(u => {
+      const v = latestVisit(u.id);
+      const n = findingsForUnit(u).length;
+      const svc = servicingAlertsFor(u).length;
+      return `<article class="card sched-card" data-open-unit="${u.id}">
+        <div class="top"><div class="who"><div class="loc">${esc(unitTitle(u))}</div><div class="co">${esc(u.company_name)} · ${esc(u.estate)}</div></div>${riskPill(u)}</div>
+        <div class="meta">
+          <span class="pill ${unitStatus(u)==="overdue"?"overdue":"open"}">${unitStatus(u)==="overdue"?"Overdue":"Needs follow-up"}</span>
+          <span>${n} open item${n===1?"":"s"}</span>
+          ${svc ? `<span>${svc} servicing alert${svc===1?"":"s"}</span>` : ""}
+          <span>Last visit ${fmtDate(v.visit_date)}</span>
+        </div>
+        <div class="row-actions" style="margin-top:10px"><button class="btn primary sm" data-open-unit="${u.id}" type="button">Open Unit / Set Revisit</button></div>
+      </article>`;
+    }).join("") : `<div class="card empty">Every open unit already has a revisit date.</div>`}
+    ${groups.map(([title, arr]) => `
+      <div class="section-title">${title} · ${arr.length}</div>
+      ${arr.length ? arr.map(i => `<article class="card sched-card" data-open-unit="${i.u.id}">
+        <div class="top"><div class="who"><div class="loc">${esc(unitTitle(i.u))}</div><div class="co">${esc(i.u.company_name)} · ${esc(i.u.estate)}</div></div>${riskPill(i.u)}</div>
+        <div class="meta"><span class="pill ${i.date < today ? "overdue" : i.date === today ? "soon" : "pending"}">${fmtDate(i.date)}</span><span>Last visit ${fmtDate(i.v.visit_date)}</span></div>
+      </article>`).join("") : `<div class="card empty">None</div>`}
+    `).join("")}
+  `;
+}
+
+function renderTemplate(){
+  const secs = sections.slice().sort((a,b) => a.sort_order - b.sort_order);
+  return `
+    <div class="toolbar">
+      <h2>Checklist Template</h2>
+      <button class="btn primary" id="btn-add-q" type="button">+ Add Question</button>
+    </div>
+    <p class="muted">Edits save to Supabase and update this device immediately. Inactive items stay hidden from new inspections.</p>
+    ${secs.map(s => {
+      const qs = questions.filter(q => q.section_id === s.id).sort((a,b) => a.sort_order - b.sort_order);
+      return `<section class="card sec">
+        <div class="sec-h">
+          <div class="grow"><strong>${esc(s.code)}. ${esc(s.title)}</strong><small>${esc(s.rectify_label)} · ${s.active ? "Active" : "Inactive"}</small></div>
+          <button class="btn sm" data-edit-sec="${s.id}" type="button">Edit section</button>
+        </div>
+        ${qs.map(q => `<div class="q tmpl-q">
+          <div><span class="code">${esc(s.code + q.code)}</span>${esc(q.prompt)} ${q.active ? "" : `<span class="pill na">Inactive</span>`}</div>
+          <div class="meta">
+            <span>${q.input_type === "date_mmyyyy" ? "Month / year" : "Pass / Fail"}</span>
+            ${q.help_url ? `<a class="help" href="${esc(q.help_url)}" target="_blank" rel="noopener">SCDF reference</a>` : ""}
+          </div>
+          <div class="row-actions" style="margin-top:8px">
+            <button class="btn sm" data-edit-q="${q.id}" type="button">Edit</button>
+            <button class="btn sm" data-toggle-q="${q.id}" type="button">${q.active ? "Deactivate" : "Activate"}</button>
+          </div>
+        </div>`).join("")}
+      </section>`;
+    }).join("")}
+  `;
+}
+
+function currentVisit(){ return visits.find(v => v.id === visitId) || null; }
+function renderUnit(){
+  const u = unitById(unitId);
+  if(!u) return `<div class="card empty">Unit not found. <button class="btn" data-back type="button">Back</button></div>`;
+  const vs = visitsFor(u.id);
+  const v = currentVisit();
+  return `
+    <div class="back no-print"><button class="btn" data-back type="button">← Back</button></div>
+    <div class="card unit-head">
+      <div class="print-only"><strong>FSM Ismail · Half-Yearly Tenanted Space Fire Safety Inspection</strong></div>
+      <h2>${esc(unitTitle(u))}</h2>
+      <div class="muted">${esc(u.company_name || "—")} · ${esc(u.estate)}</div>
+      <div class="meta">${riskPill(u)} ${u.is_vacant ? `<span class="pill vacant">Vacant</span>` : ""} ${u.trade_remarks ? `<span>${esc(u.trade_remarks)}</span>` : ""}</div>
+      <div class="row-actions no-print" style="margin-top:10px">
+        <button class="btn sm" id="btn-edit-unit" type="button">Edit Unit</button>
+        <button class="btn sm" id="btn-print" type="button">Print / PDF</button>
+        <button class="btn sm" id="btn-export-unit" type="button">Export Excel</button>
+      </div>
+    </div>
+    <div class="visit-bar no-print">
+      ${vs.map(x => `<button class="chip ${x.id===visitId?"on":""}" data-visit="${x.id}" type="button">${fmtDate(x.visit_date)}</button>`).join("")}
+      <button class="btn primary sm" id="btn-new-visit" type="button">${vs.length ? "+ New Follow-Up Visit" : "Start Inspection"}</button>
+      ${vs.length > 1 ? `<button class="btn sm" id="btn-compare" type="button">${compareOn ? "Hide Compare" : "Compare Visits"}</button>` : ""}
+    </div>
+    ${!v ? `<div class="card empty">No inspection yet. Start the first visit to fill the checklist.</div>` : (compareOn ? renderCompare(u, vs) : renderChecklist(u, v))}
+  `;
+}
+function renderCompare(u, vs){
+  const qs = activeQuestions();
+  return `<div class="card compare"><table><thead><tr><th>Item</th>${vs.map(v => `<th>${fmtDate(v.visit_date)}</th>`).join("")}</tr></thead><tbody>
+    ${qs.map(q => {
+      const s = secById(q.section_id);
+      return `<tr><td>${esc((s?.code||"") + q.code)} ${esc(q.prompt)}</td>${vs.map(v => {
+        const a = answerOf(v.id, q.id);
+        if(q.input_type === "date_mmyyyy") return `<td>${esc(a?.service_date || a?.status || "—")}</td>`;
+        return `<td>${esc(a?.status || "—")}</td>`;
+      }).join("")}</tr>`;
+    }).join("")}
+  </tbody></table></div>`;
+}
+function renderChecklist(u, v){
+  const secs = sections.filter(s => s.active).sort((a,b) => a.sort_order - b.sort_order);
+  return secs.map(s => {
+    const qs = questions.filter(q => q.section_id === s.id && q.active).sort((a,b) => a.sort_order - b.sort_order);
+    const answered = qs.filter(q => {
+      const a = answerOf(v.id, q.id);
+      return q.input_type === "date_mmyyyy" ? !!(a && (a.service_date || a.status)) : !!(a && a.status);
+    }).length;
+    const open = collapsed[s.id] ? "" : "open";
+    return `<section class="card sec" data-sec="${s.id}">
+      <button class="sec-h" data-toggle-sec="${s.id}" type="button">
+        <div class="grow"><strong>${esc(s.code)}. ${esc(s.title)}</strong><small>${esc(s.rectify_label)}</small></div>
+        <span class="pill ${answered===qs.length?"cleared":"pending"}">${answered}/${qs.length}</span>
+      </button>
+      <div class="sec-body" ${collapsed[s.id] ? "hidden" : ""}>
+        ${qs.map(q => renderQuestion(v, s, q)).join("")}
+      </div>
+    </section>`;
+  }).join("") + renderVisitFooter(u, v);
+}
+function renderQuestion(v, s, q){
+  const a = answerOf(v.id, q.id) || {};
+  const pics = photosFor(v.id, q.id);
+  const overdueSvc = q.input_type === "date_mmyyyy" && a.service_date && serviceOverdue(a.service_date);
+  return `<div class="q" data-qid="${q.id}">
+    <div class="prompt"><span class="code">${esc(s.code + q.code)}</span>${esc(q.prompt)}
+      ${q.help_url ? ` <a class="help" href="${esc(q.help_url)}" target="_blank" rel="noopener">SCDF</a>` : ""}
+    </div>
+    ${q.input_type === "date_mmyyyy" ? `
+      <div class="q-extra">
+        <div class="field"><label>Last service (YYYY-MM)</label><input type="month" data-svc="${q.id}" value="${esc(a.service_date || "")}"></div>
+        ${overdueSvc ? `<span class="pill overdue">Overdue (&gt;12m)</span>` : (a.service_date ? `<span class="pill pass">Within 12 months</span>` : "")}
+      </div>` : ""}
+    <div class="seg">
+      ${[["pass","✓ Pass"],["fail","✗ Fail"],["pending","⏳ Pending"],["na","N/A"]].map(([k,l]) => `<button type="button" data-status="${k}" data-q="${q.id}" class="${a.status===k?"on "+k:""}">${l}</button>`).join("")}
+    </div>
+    ${(a.status==="fail" || a.status==="pending") ? `<div class="q-extra"><div class="field"><label>Due date · ${esc(s.rectify_label)}</label><input type="date" data-due="${q.id}" value="${esc(a.due_date || "")}"></div></div>` : ""}
+    <div class="q-extra">
+      <div class="field"><label>Item note</label><input data-note="${q.id}" value="${esc(a.item_note || "")}" placeholder="Optional note"></div>
+      <div class="row-actions no-print">
+        <button class="btn sm" data-photo="${q.id}" type="button">📷 Photo</button>
+      </div>
+      <div class="thumbs">${pics.map(p => `<img data-photo-id="${p.id}" alt="" src="${esc(signedUrls[p.storage_path] || "")}">`).join("")}</div>
+    </div>
+  </div>`;
+}
+function renderVisitFooter(u, v){
+  return `<div class="card unit-head" style="margin-top:12px">
+    <div class="footer-grid">
+      <div class="field"><label>Visit date</label><input type="date" id="f-visit-date" value="${esc(v.visit_date)}"></div>
+      <div class="field"><label>Next follow-up date</label><input type="date" id="f-next" value="${esc(v.next_followup_date || "")}"></div>
+      <div class="field" style="grid-column:1/-1"><label>Remarks</label><textarea id="f-remarks" rows="3">${esc(v.remarks || "")}</textarea></div>
+      <div class="field"><label>Checked by name</label><input id="f-name" value="${esc(v.checked_by_name || fsmUser?.display_name || "")}"></div>
+      <div class="field"><label>Appointment</label><input id="f-appt" value="${esc(v.checked_by_appointment || "FSM")}"></div>
+      <div class="field"><label>Company / Unit</label><input id="f-co" value="${esc(v.checked_by_company || u.company_name || "")}"></div>
+      <div class="field"><label>Sign-off date</label><input type="date" id="f-signed" value="${esc((v.signed_at || "").slice(0,10) || v.visit_date)}"></div>
+    </div>
+    <div class="field" style="margin-top:10px"><label>Signature</label>
+      <div class="sign-wrap"><canvas id="sign-pad" width="640" height="180"></canvas></div>
+      ${v.signature_data ? `<img alt="Saved signature" src="${v.signature_data}" style="max-width:240px;margin-top:8px;border:1px solid var(--line);border-radius:8px">` : ""}
+    </div>
+    <div class="row-actions no-print" style="margin-top:12px">
+      <button class="btn" id="btn-clear-sign" type="button">Clear signature</button>
+      <button class="btn primary" id="btn-save-visit" type="button">Save Visit Details</button>
+      <span class="save-dot" id="save-dot"></span>
+    </div>
+  </div>`;
+}
+
+function bindMain(){
+  $$("[data-open-unit]").forEach(b => b.onclick = (e) => { e.stopPropagation(); openUnit(b.dataset.openUnit); });
+  $$("[data-dash-estate]").forEach(b => b.onclick = () => { dashFilter.estate = b.dataset.dashEstate; render(); });
+  $$("[data-dash-risk]").forEach(b => b.onclick = () => { dashFilter.risk = b.dataset.dashRisk; render(); });
+  $$("[data-jump]").forEach(b => b.onclick = () => {
+    const j = b.dataset.jump;
+    if(j === "units"){ unitFilter = { ...unitFilter, estate: dashFilter.estate, risk: dashFilter.risk === "all" ? "all" : dashFilter.risk, status:"all", block:"all" }; goTab("units"); }
+    else if(j === "high"){ unitFilter = { ...unitFilter, estate: dashFilter.estate, risk:"high", status:"all", block:"all" }; goTab("units"); }
+    else if(j === "followups" || j === "svc"){ goTab("followups"); }
+  });
+  $$("[data-block]").forEach(r => r.onclick = () => {
+    unitFilter.estate = r.dataset.estate;
+    unitFilter.block = r.dataset.block;
+    unitFilter.risk = dashFilter.risk === "all" ? "all" : dashFilter.risk;
+    goTab("units");
+  });
+  const exp = $("#btn-export-sum"); if(exp) exp.onclick = exportSummary;
+  const add = $("#btn-add-unit"); if(add) add.onclick = () => editUnitModal(null);
+  const search = $("#unit-search");
+  if(search){
+    search.oninput = () => { unitFilter.q = search.value; render(); const s = $("#unit-search"); if(s){ s.focus(); s.setSelectionRange(s.value.length, s.value.length); } };
+  }
+  $$("[data-unit-estate]").forEach(b => b.onclick = () => { unitFilter.estate = b.dataset.unitEstate; unitFilter.block = "all"; render(); });
+  $$("[data-unit-risk]").forEach(b => b.onclick = () => { unitFilter.risk = b.dataset.unitRisk; render(); });
+  $$("[data-unit-status]").forEach(b => b.onclick = () => { unitFilter.status = b.dataset.unitStatus; render(); });
+  const blk = $("#unit-block"); if(blk) blk.onchange = () => { unitFilter.block = blk.value; render(); };
+  const srt = $("#unit-sort"); if(srt) srt.onchange = () => { unitFilter.sort = srt.value; render(); };
+  $$("[data-edit-sec]").forEach(b => b.onclick = () => editSectionModal(b.dataset.editSec));
+  $$("[data-edit-q]").forEach(b => b.onclick = () => editQuestionModal(b.dataset.editQ));
+  $$("[data-toggle-q]").forEach(b => b.onclick = () => toggleQuestion(b.dataset.toggleQ));
+  const aq = $("#btn-add-q"); if(aq) aq.onclick = () => editQuestionModal(null);
+}
+function bindUnit(){
+  $$("[data-back]").forEach(b => b.onclick = () => { unitId = null; setHash(); render(); });
+  $$("[data-visit]").forEach(b => b.onclick = () => { visitId = b.dataset.visit; compareOn = false; render(); });
+  const nv = $("#btn-new-visit"); if(nv) nv.onclick = startVisit;
+  const cmp = $("#btn-compare"); if(cmp) cmp.onclick = () => { compareOn = !compareOn; render(); };
+  const ed = $("#btn-edit-unit"); if(ed) ed.onclick = () => editUnitModal(unitById(unitId));
+  const pr = $("#btn-print"); if(pr) pr.onclick = () => window.print();
+  const ex = $("#btn-export-unit"); if(ex) ex.onclick = exportUnit;
+  $$("[data-toggle-sec]").forEach(b => b.onclick = () => { collapsed[b.dataset.toggleSec] = !collapsed[b.dataset.toggleSec]; render(); });
+  $$("[data-status]").forEach(b => b.onclick = () => setStatus(b.dataset.q, b.dataset.status));
+  $$("[data-due]").forEach(inp => inp.onchange = () => patchAnswer(inp.dataset.due, { due_date: inp.value || null }));
+  $$("[data-note]").forEach(inp => inp.onchange = () => patchAnswer(inp.dataset.note, { item_note: inp.value || null }));
+  $$("[data-svc]").forEach(inp => inp.onchange = () => patchAnswer(inp.dataset.svc, { service_date: inp.value || null }));
+  $$("[data-photo]").forEach(b => b.onclick = () => { photoTarget = b.dataset.photo; $("#photo-input").click(); });
+  $$("[data-photo-id]").forEach(img => img.onclick = () => openLightbox(img.dataset.photoId));
+  const save = $("#btn-save-visit"); if(save) save.onclick = saveVisitDetails;
+  const clr = $("#btn-clear-sign"); if(clr) clr.onclick = clearSign;
+  setupSignPad();
+  hydratePhotos();
+}
+
+async function startVisit(){
+  const u = unitById(unitId);
+  const vs = visitsFor(u.id);
+  const today = todayISO();
+  const existingToday = vs.find(v => v.visit_date === today);
+  if(existingToday){
+    visitId = existingToday.id;
+    toast("Opened today’s visit");
+    render();
+    return;
+  }
+  const prev = vs.length ? vs[vs.length-1] : null;
+  const row = {
+    unit_id: u.id,
+    visit_date: today,
+    visit_type: prev ? "followup" : "initial",
+    next_followup_date: null,
+    remarks: prev ? prev.remarks : null,
+    created_by: me?.email || null
+  };
+  const { data, error } = await sb.from("fsm_visits").insert(row).select("*").single();
+  if(error){ toast(error.message); return; }
+  visits.push(data);
+  if(prev){
+    const copy = answersFor(prev.id).map(a => ({
+      visit_id: data.id,
+      question_id: a.question_id,
+      status: a.status,
+      service_date: a.service_date,
+      due_date: a.due_date,
+      item_note: a.item_note
+    }));
+    if(copy.length){
+      const ins = await sb.from("fsm_answers").insert(copy).select("*");
+      if(ins.error){ toast(ins.error.message); }
+      else answers.push(...ins.data);
+    }
+  }
+  visitId = data.id;
+  compareOn = false;
+  toast(prev ? "Follow-up visit created from last answers" : "Inspection started");
+  render();
+}
+async function setStatus(qid, status){
+  const v = currentVisit(); if(!v) return;
+  const q = qById(qid); const s = q ? secById(q.section_id) : null;
+  const patch = { status };
+  if(status === "fail" || status === "pending") patch.due_date = dueDateFor(s, v.visit_date);
+  else patch.due_date = null;
+  await patchAnswer(qid, patch);
+  render();
+}
+async function patchAnswer(qid, patch){
+  const v = currentVisit(); if(!v) return;
+  saving++;
+  const dot = $("#save-dot"); if(dot) dot.textContent = "Saving…";
+  const existing = answerOf(v.id, qid);
+  const payload = { visit_id: v.id, question_id: qid, ...(existing || {}), ...patch, updated_at: new Date().toISOString() };
+  delete payload.id;
+  const { data, error } = await sb.from("fsm_answers").upsert(payload, { onConflict: "visit_id,question_id" }).select("*").single();
+  saving--;
+  if(error){ toast(error.message); if(dot) dot.textContent = "Save failed"; return; }
+  if(existing) Object.assign(existing, data);
+  else answers.push(data);
+  if(dot) dot.textContent = saving ? "Saving…" : "Saved";
+}
+async function saveVisitDetails(){
+  const v = currentVisit(); if(!v) return;
+  const canvas = $("#sign-pad");
+  let signature = v.signature_data;
+  if(canvas && canvas.dataset.dirty === "1") signature = canvas.toDataURL("image/png");
+  const signedDate = $("#f-signed").value;
+  const patch = {
+    visit_date: $("#f-visit-date").value || v.visit_date,
+    next_followup_date: $("#f-next").value || null,
+    remarks: $("#f-remarks").value || null,
+    checked_by_name: $("#f-name").value || null,
+    checked_by_appointment: $("#f-appt").value || null,
+    checked_by_company: $("#f-co").value || null,
+    signature_data: signature || null,
+    signed_at: signature ? (signedDate ? signedDate + "T00:00:00.000Z" : new Date().toISOString()) : v.signed_at,
+    updated_at: new Date().toISOString()
+  };
+  const { data, error } = await sb.from("fsm_visits").update(patch).eq("id", v.id).select("*").single();
+  if(error){ toast(error.message); return; }
+  Object.assign(v, data);
+  toast("Visit details saved");
+  render();
+}
+
+function setupSignPad(){
+  const canvas = $("#sign-pad"); if(!canvas) return;
+  const ctx = canvas.getContext("2d");
+  ctx.strokeStyle = "#1C1917"; ctx.lineWidth = 2; ctx.lineCap = "round";
+  let drawing = false;
+  const pos = (e) => {
+    const r = canvas.getBoundingClientRect();
+    const t = e.touches ? e.touches[0] : e;
+    return { x: (t.clientX - r.left) * (canvas.width / r.width), y: (t.clientY - r.top) * (canvas.height / r.height) };
+  };
+  const start = (e) => { drawing = true; canvas.dataset.dirty = "1"; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); e.preventDefault(); };
+  const move = (e) => { if(!drawing) return; const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); e.preventDefault(); };
+  const end = () => { drawing = false; };
+  canvas.onmousedown = start; canvas.onmousemove = move; window.addEventListener("mouseup", end);
+  canvas.ontouchstart = start; canvas.ontouchmove = move; canvas.ontouchend = end;
+}
+function clearSign(){
+  const canvas = $("#sign-pad"); if(!canvas) return;
+  canvas.getContext("2d").clearRect(0,0,canvas.width,canvas.height);
+  canvas.dataset.dirty = "1";
+  const v = currentVisit();
+  if(v){ v.signature_data = null; }
+}
+
+async function hydratePhotos(){
+  const v = currentVisit(); if(!v) return;
+  const need = photosFor(v.id).filter(p => !signedUrls[p.storage_path]);
+  for(const p of need){
+    const { data } = await sb.storage.from(PHOTO_BUCKET).createSignedUrl(p.storage_path, 3600);
+    if(data?.signedUrl) signedUrls[p.storage_path] = data.signedUrl;
+  }
+  $$("[data-photo-id]").forEach(img => {
+    const p = photos.find(x => x.id === img.dataset.photoId);
+    if(p && signedUrls[p.storage_path]) img.src = signedUrls[p.storage_path];
+  });
+}
+async function compressImage(file){
+  const bmp = await createImageBitmap(file);
+  const max = 1200;
+  let w = bmp.width, h = bmp.height;
+  if(w > max || h > max){
+    const s = Math.min(max / w, max / h);
+    w = Math.round(w * s); h = Math.round(h * s);
+  }
+  const canvas = document.createElement("canvas");
+  canvas.width = w; canvas.height = h;
+  canvas.getContext("2d").drawImage(bmp, 0, 0, w, h);
+  const blob = await new Promise(res => canvas.toBlob(res, "image/jpeg", 0.82));
+  return blob;
+}
+$("#photo-input").onchange = async (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  const v = currentVisit();
+  if(!file || !v || !photoTarget) return;
+  try{
+    toast("Uploading photo…");
+    const blob = await compressImage(file);
+    const path = `units/${unitId}/${v.id}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;
+    const up = await sb.storage.from(PHOTO_BUCKET).upload(path, blob, { contentType: "image/jpeg", upsert: false });
+    if(up.error) throw up.error;
+    const ins = await sb.from("fsm_photos").insert({ visit_id: v.id, question_id: photoTarget, storage_path: path }).select("*").single();
+    if(ins.error) throw ins.error;
+    photos.push(ins.data);
+    toast("Photo saved");
+    render();
+  }catch(err){
+    toast(err.message || "Photo upload failed");
+  }
+};
+async function openLightbox(id){
+  const p = photos.find(x => x.id === id); if(!p) return;
+  if(!signedUrls[p.storage_path]){
+    const { data } = await sb.storage.from(PHOTO_BUCKET).createSignedUrl(p.storage_path, 3600);
+    if(data?.signedUrl) signedUrls[p.storage_path] = data.signedUrl;
+  }
+  $("#lb-img").src = signedUrls[p.storage_path] || "";
+  $("#lightbox").hidden = false;
+  $("#lb-del").onclick = async () => {
+    if(!confirm("Delete this photo?")) return;
+    await sb.storage.from(PHOTO_BUCKET).remove([p.storage_path]);
+    await sb.from("fsm_photos").delete().eq("id", p.id);
+    photos = photos.filter(x => x.id !== p.id);
+    $("#lightbox").hidden = true;
+    render();
+  };
+}
+$("#lb-close").onclick = () => { $("#lightbox").hidden = true; };
+
+function modal(html){
+  const m = $("#modal");
+  m.hidden = false;
+  m.innerHTML = `<div class="box">${html}</div>`;
+  m.onclick = (e) => { if(e.target === m) closeModal(); };
+}
+function closeModal(){ $("#modal").hidden = true; $("#modal").innerHTML = ""; }
+
+function editUnitModal(u){
+  const isNew = !u;
+  u = u || { estate:"SMIE", building:"", unit_no:"", company_name:"", risk_level:"unchecked", trade_remarks:"", is_vacant:false, contact_name:"", contact_phone:"", notes:"" };
+  modal(`<h3>${isNew ? "Add Unit" : "Edit Unit"}</h3>
+    <div class="form-grid">
+      <div class="field"><label>Estate</label><select id="m-estate"><option ${u.estate==="SMIE"?"selected":""}>SMIE</option><option ${u.estate==="AMK Pk1"?"selected":""}>AMK Pk1</option></select></div>
+      <div class="field"><label>Building / Block</label><input id="m-building" value="${esc(u.building)}"></div>
+      <div class="field"><label>Unit No</label><input id="m-unit" value="${esc(u.unit_no)}"></div>
+      <div class="field"><label>Company name</label><input id="m-co" value="${esc(u.company_name)}"></div>
+      <div class="field"><label>Risk level</label><select id="m-risk">
+        ${["high","middle","low","unchecked"].map(r => `<option value="${r}" ${u.risk_level===r?"selected":""}>${r}</option>`).join("")}
+      </select></div>
+      <div class="field"><label>Trade remarks</label><input id="m-trade" value="${esc(u.trade_remarks || "")}"></div>
+      <label class="check"><input type="checkbox" id="m-vacant" ${u.is_vacant?"checked":""}> Vacant / closed</label>
+      <div class="field"><label>Contact name</label><input id="m-cn" value="${esc(u.contact_name || "")}"></div>
+      <div class="field"><label>Contact phone</label><input id="m-cp" value="${esc(u.contact_phone || "")}"></div>
+      <div class="field"><label>Notes</label><textarea id="m-notes" rows="3">${esc(u.notes || "")}</textarea></div>
+      <div class="row-actions">
+        <button class="btn primary" id="m-save" type="button">Save</button>
+        <button class="btn" id="m-cancel" type="button">Cancel</button>
+      </div>
+    </div>`);
+  $("#m-cancel").onclick = closeModal;
+  $("#m-save").onclick = async () => {
+    const row = {
+      estate: $("#m-estate").value,
+      building: $("#m-building").value.trim(),
+      unit_no: $("#m-unit").value.trim(),
+      company_name: $("#m-co").value.trim(),
+      risk_level: $("#m-risk").value,
+      trade_remarks: $("#m-trade").value.trim() || null,
+      is_vacant: $("#m-vacant").checked,
+      contact_name: $("#m-cn").value.trim() || null,
+      contact_phone: $("#m-cp").value.trim() || null,
+      notes: $("#m-notes").value.trim() || null,
+      updated_at: new Date().toISOString()
+    };
+    if(!row.building || !row.unit_no || !row.company_name){ toast("Building, unit no and company are required"); return; }
+    if(isNew){
+      const { data, error } = await sb.from("fsm_units").insert(row).select("*").single();
+      if(error){ toast(error.message); return; }
+      units.push(data);
+    } else {
+      const { data, error } = await sb.from("fsm_units").update(row).eq("id", u.id).select("*").single();
+      if(error){ toast(error.message); return; }
+      Object.assign(unitById(u.id), data);
+    }
+    closeModal(); toast("Unit saved"); render();
+  };
+}
+function editSectionModal(id){
+  const s = secById(id);
+  modal(`<h3>Edit section</h3>
+    <div class="form-grid">
+      <div class="field"><label>Title</label><input id="m-title" value="${esc(s.title)}"></div>
+      <div class="field"><label>Rectify label</label><input id="m-rl" value="${esc(s.rectify_label)}"></div>
+      <div class="field"><label>Rectify days</label><input id="m-rd" type="number" value="${s.rectify_days}"></div>
+      <label class="check"><input type="checkbox" id="m-wd" ${s.is_working_days?"checked":""}> Working days</label>
+      <label class="check"><input type="checkbox" id="m-act" ${s.active?"checked":""}> Active</label>
+      <div class="row-actions"><button class="btn primary" id="m-save" type="button">Save</button><button class="btn" id="m-cancel" type="button">Cancel</button></div>
+    </div>`);
+  $("#m-cancel").onclick = closeModal;
+  $("#m-save").onclick = async () => {
+    const patch = {
+      title: $("#m-title").value.trim(),
+      rectify_label: $("#m-rl").value.trim(),
+      rectify_days: Number($("#m-rd").value || 0),
+      is_working_days: $("#m-wd").checked,
+      active: $("#m-act").checked
+    };
+    const { data, error } = await sb.from("fsm_sections").update(patch).eq("id", id).select("*").single();
+    if(error){ toast(error.message); return; }
+    Object.assign(s, data); closeModal(); toast("Section saved"); render();
+  };
+}
+function editQuestionModal(id){
+  const q = id ? qById(id) : { section_id: sections[0]?.id, code:"", prompt:"", help_url:"", input_type:"status", active:true, sort_order: 99 };
+  modal(`<h3>${id ? "Edit question" : "Add question"}</h3>
+    <div class="form-grid">
+      <div class="field"><label>Section</label><select id="m-sec">${sections.map(s => `<option value="${s.id}" ${q.section_id===s.id?"selected":""}>${esc(s.code + ". " + s.title)}</option>`).join("")}</select></div>
+      <div class="field"><label>Code</label><input id="m-code" value="${esc(q.code)}" placeholder="a"></div>
+      <div class="field"><label>Question</label><textarea id="m-prompt" rows="3">${esc(q.prompt)}</textarea></div>
+      <div class="field"><label>Help URL</label><input id="m-help" value="${esc(q.help_url || "")}"></div>
+      <div class="field"><label>Input type</label><select id="m-type"><option value="status" ${q.input_type==="status"?"selected":""}>Pass / Fail</option><option value="date_mmyyyy" ${q.input_type==="date_mmyyyy"?"selected":""}>Month / year</option></select></div>
+      <div class="field"><label>Sort order</label><input id="m-sort" type="number" value="${q.sort_order}"></div>
+      <label class="check"><input type="checkbox" id="m-act" ${q.active?"checked":""}> Active</label>
+      <div class="row-actions"><button class="btn primary" id="m-save" type="button">Save</button><button class="btn" id="m-cancel" type="button">Cancel</button></div>
+    </div>`);
+  $("#m-cancel").onclick = closeModal;
+  $("#m-save").onclick = async () => {
+    const row = {
+      section_id: $("#m-sec").value,
+      code: $("#m-code").value.trim(),
+      prompt: $("#m-prompt").value.trim(),
+      help_url: $("#m-help").value.trim() || null,
+      input_type: $("#m-type").value,
+      sort_order: Number($("#m-sort").value || 0),
+      active: $("#m-act").checked
+    };
+    if(!row.code || !row.prompt){ toast("Code and question are required"); return; }
+    if(id){
+      const { data, error } = await sb.from("fsm_questions").update(row).eq("id", id).select("*").single();
+      if(error){ toast(error.message); return; }
+      Object.assign(qById(id), data);
+    } else {
+      const { data, error } = await sb.from("fsm_questions").insert(row).select("*").single();
+      if(error){ toast(error.message); return; }
+      questions.push(data);
+    }
+    closeModal(); toast("Question saved"); render();
+  };
+}
+async function toggleQuestion(id){
+  const q = qById(id);
+  const { data, error } = await sb.from("fsm_questions").update({ active: !q.active }).eq("id", id).select("*").single();
+  if(error){ toast(error.message); return; }
+  Object.assign(q, data); render();
+}
+
+function loadXLSX(){
+  if(window.XLSX) return Promise.resolve(window.XLSX);
+  if(xlsxReady) return xlsxReady;
+  xlsxReady = new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
+    s.onload = () => resolve(window.XLSX);
+    s.onerror = () => reject(new Error("Could not load Excel library"));
+    document.head.appendChild(s);
+  });
+  return xlsxReady;
+}
+function downloadWorkbook(wb, name){
+  window.XLSX.writeFile(wb, name);
+}
+async function exportSummary(){
+  try{
+    toast("Preparing Excel…");
+    const XLSX = await loadXLSX();
+    const list = filteredDashUnits();
+    const summary = [
+      ["FSM Fire Safety Management Summary", APP_VER],
+      ["Generated", todayISO()],
+      ["Estate filter", dashFilter.estate],
+      ["Risk filter", dashFilter.risk],
+      [],
+      ["Metric", "Value"],
+      ["Units in view", list.length],
+      ["Active (excl. vacant)", list.filter(u => !u.is_vacant).length],
+      ["Inspected", list.filter(u => !u.is_vacant && isInspected(u)).length],
+      ["High risk inspected", list.filter(u => u.risk_level==="high" && !u.is_vacant && isInspected(u)).length],
+      ["High risk total", list.filter(u => u.risk_level==="high" && !u.is_vacant).length],
+      ["Open findings units", list.filter(u => findingsForUnit(u).length).length],
+      ["Overdue units", list.filter(u => unitStatus(u)==="overdue").length],
+      ["Servicing alerts", list.filter(u => servicingAlertsFor(u).length).length]
+    ];
+    const unitRows = [["Estate","Building","Unit","Company","Risk","Vacant","Status","Latest visit","Pass","Fail","Pending","Next follow-up","Trade remarks"]];
+    for(const u of sortUnits(list.slice())){
+      const v = latestVisit(u.id);
+      const c = v ? countsFor(v.id) : {pass:0,fail:0,pending:0};
+      unitRows.push([u.estate, u.building, u.unit_no, u.company_name, riskLabel(u), u.is_vacant ? "Yes":"No", unitStatus(u), v ? v.visit_date : "", c.pass, c.fail, c.pending, v?.next_followup_date || "", u.trade_remarks || ""]);
+    }
+    const findRows = [["Estate","Building","Unit","Company","Risk","Section","Question","Status","Due date"]];
+    for(const f of allFindings()){
+      if(!list.includes(f.unit)) continue;
+      findRows.push([f.unit.estate, f.unit.building, f.unit.unit_no, f.unit.company_name, riskLabel(f.unit), (f.section?.code||"")+(f.question?.code||""), f.question?.prompt || "", f.answer.status, f.answer.due_date || ""]);
+    }
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summary), "Summary");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(unitRows), "Units");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(findRows), "Open Findings");
+    downloadWorkbook(wb, `FSM-management-summary-${todayISO()}.xlsx`);
+    toast("Excel downloaded");
+  }catch(err){ toast(err.message); }
+}
+async function exportUnit(){
+  const u = unitById(unitId); if(!u) return;
+  try{
+    toast("Preparing Excel…");
+    const XLSX = await loadXLSX();
+    const vs = visitsFor(u.id);
+    const header = ["Section","Code","Question", ...vs.map(v => fmtDate(v.visit_date))];
+    const rows = [header];
+    for(const q of activeQuestions()){
+      const s = secById(q.section_id);
+      rows.push([s?.title || "", (s?.code||"") + q.code, q.prompt, ...vs.map(v => {
+        const a = answerOf(v.id, q.id);
+        if(!a) return "";
+        if(q.input_type === "date_mmyyyy") return [a.status, a.service_date].filter(Boolean).join(" ");
+        return [a.status, a.due_date, a.item_note].filter(Boolean).join(" | ");
+      })]);
+    }
+    const info = [
+      ["Estate", u.estate],["Building", u.building],["Unit", u.unit_no],["Company", u.company_name],
+      ["Risk", riskLabel(u)],["Trade remarks", u.trade_remarks || ""],["Vacant", u.is_vacant ? "Yes":"No"]
+    ];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(info), "Unit");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), "Checklist");
+    downloadWorkbook(wb, `FSM-${u.building}-${u.unit_no}.xlsx`.replace(/[^\w.-]+/g,"_"));
+    toast("Excel downloaded");
+  }catch(err){ toast(err.message); }
+}
+
+$("#login-form").onsubmit = async (e) => {
+  e.preventDefault();
+  $("#login-err").textContent = "";
+  try{
+    await signIn($("#login-user").value, $("#login-pass").value);
+  }catch(err){
+    $("#login-err").textContent = err.message || "Sign in failed";
+  }
+};
+$("#btn-logout").onclick = async () => { await sb.auth.signOut(); showLogin(); };
+$("#btn-refresh").onclick = async () => { try{ await loadAll(); render(); toast("Refreshed"); }catch(err){ toast(err.message); } };
+$("#btn-apps").onclick = () => {
+  modal(`<h3>SnapLog apps</h3>
+    <div class="form-grid">
+      <a class="btn" href="https://fsm.snaplog.online">FSM Fire Safety</a>
+      <a class="btn" href="https://snaplog.online">SnapLog</a>
+      <a class="btn" href="https://photos.snaplog.online">Photos</a>
+      <button class="btn" id="m-cancel" type="button">Close</button>
+    </div>`);
+  $("#m-cancel").onclick = closeModal;
+};
+window.addEventListener("hashchange", () => { if(me){ readHash(); render(); } });
+
+(async function boot(){
+  if(!window.supabase){
+    showLogin("Could not load the database library. Check your connection.");
+    return;
+  }
+  const { data } = await sb.auth.getSession();
+  if(data.session) await afterLogin(data.session.user);
+  else showLogin();
+  sb.auth.onAuthStateChange((ev) => { if(ev === "SIGNED_OUT") showLogin(); });
+})();
+</script>
+</body>
+</html>
