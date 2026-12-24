@@ -151,17 +151,20 @@ tr.clickable:hover{background:#fafaf9}
 .compare td,.compare th{font-size:12px}
 .compare table{min-width:640px}
 .compare thead th{position:sticky;top:0;z-index:3;background:#fafaf9;box-shadow:0 1px 0 var(--line)}
-.compare td.item,.compare th:first-child{white-space:normal;min-width:240px}
+.compare td.item,.compare th:first-child{white-space:normal;min-width:220px;position:sticky;left:0;z-index:1;background:#fff}
+.compare thead th:first-child{z-index:4;background:#fafaf9}
 .compare td.val{text-align:center;white-space:nowrap;vertical-align:middle}
 .compare tbody tr.compare-item:hover td{background:#fafaf9}
+.compare tbody tr.compare-item:hover td.item{background:#fafaf9}
 .compare tbody tr.compare-changed td{background:#fff7ed}
-.compare tbody tr.compare-changed:hover td{background:#ffedd5}
+.compare tbody tr.compare-changed td.item{background:#fff7ed}
+.compare tbody tr.compare-changed:hover td,.compare tbody tr.compare-changed:hover td.item{background:#ffedd5}
 .compare tbody tr.compare-changed td.item{box-shadow:inset 3px 0 0 #d97706}
 .compare-sec td{background:#292524;color:#fafaf9;padding:10px 12px;border-bottom:0;white-space:normal}
-.compare-sec-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.compare-sec-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-start;position:sticky;left:12px;width:max-content;max-width:calc(100vw - 56px)}
 .compare-sec-h strong{font-size:13px;letter-spacing:.01em}
 .compare .code{color:var(--accent);font-weight:750;margin-right:6px}
-.pill.empty{background:#f5f5f4;color:#a8a29e;font-weight:650}
+.pill.dash{background:#f5f5f4;color:#a8a29e;font-weight:650}
 .pill.svc{background:#f5f5f4;color:var(--ink)}
 .pill.changed{background:#ffedd5;color:#9a3412}
 .pill.rectify{background:#44403c;color:#fde68a;border:1px solid #57534e}
@@ -189,7 +192,7 @@ tr.clickable:hover{background:#fafaf9}
   .card,.sec{box-shadow:none;break-inside:avoid}
   .print-only{display:block!important}
   .compare{max-height:none;overflow:visible}
-  .compare thead th{position:static;box-shadow:none}
+  .compare thead th,.compare td.item,.compare th:first-child{position:static;box-shadow:none}
   .compare-sec td,.pill,.compare tbody tr.compare-changed td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .compare tbody tr.compare-sec,.compare tbody tr.compare-item{break-inside:avoid}
 }
@@ -306,10 +309,10 @@ function fmtServiceDate(raw){
   return String(raw);
 }
 function statusPill(status){
-  if(!status) return `<span class="pill empty">—</span>`;
+  if(!status) return `<span class="pill dash">—</span>`;
   const map = { pass:["pass","✓ Pass"], fail:["fail","✗ Fail"], pending:["pending","Pending"], na:["na","N/A"] };
   const m = map[status];
-  if(!m) return `<span class="pill empty">${esc(status)}</span>`;
+  if(!m) return `<span class="pill dash">${esc(status)}</span>`;
   return `<span class="pill ${m[0]}">${m[1]}</span>`;
 }
 function serviceDatePill(raw){
