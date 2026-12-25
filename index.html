@@ -119,18 +119,42 @@ tr.clickable:hover{background:#fafaf9}
 .sec-h{width:100%;display:flex;gap:8px;align-items:center;padding:12px 14px;background:#fff;border:0;text-align:left}
 .sec-h .grow{flex:1}
 .sec-h small{display:block;color:var(--mute);font-weight:400}
+.sec.inspect{margin-bottom:18px;border:1px solid #d6d3d1;box-shadow:0 1px 3px rgba(28,25,23,.10),0 10px 24px rgba(28,25,23,.06)}
+.sec.inspect .sec-h{align-items:flex-start;gap:10px;padding:12px 12px 12px 10px;background:#292524;color:#fff;border-left:4px solid #B91C1C}
+.sec.inspect .sec-h .grow{min-width:0}
+.sec.inspect .sec-h strong{display:block;font-size:15px;font-weight:800;letter-spacing:-.01em;color:#fff;line-height:1.3}
+.sec.inspect .sec-num{flex:none;min-width:28px;height:28px;margin-top:1px;border-radius:8px;background:#B91C1C;color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center}
+.sec.inspect .sec-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.sec.inspect .sec-badges{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center;flex:none;max-width:46%}
+.sec.inspect .sec-chevron{flex:none;width:22px;height:22px;margin-top:3px;border-radius:6px;background:#44403c;color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;line-height:1}
+.sec.inspect .pill.cleared{background:#14532d;color:#dcfce7}
+.sec.inspect .pill.pending{background:#9a3412;color:#ffedd5}
+.sec.inspect .pill.fail{background:#7f1d1d;color:#fee2e2}
+.sec.inspect .pill.rectify{background:#44403c;color:#fde68a;border:1px solid #78716c}
 .q{padding:12px 14px;border-top:1px solid var(--line)}
+.q.item{padding:8px 12px 8px 10px;border-left:4px solid #e7e5e4}
+.q.item .prompt{font-size:14px;line-height:1.35}
+.q.item .field input{padding:8px 10px}
+.q.item.st-pass{border-left-color:#15803D}
+.q.item.st-fail{border-left-color:#B91C1C}
+.q.item.st-pending{border-left-color:#D97706}
+.q.item.st-na{border-left-color:#57534E}
 .q .prompt{font-weight:600}
 .q .code{color:var(--accent);font-weight:750;margin-right:6px}
 .help{font-size:12px}
-.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
-.seg button{border:1px solid var(--line);background:#fafaf9;border-radius:10px;padding:10px 4px;font-size:13px;font-weight:650}
-.seg button.on.pass{background:#DCFCE7;border-color:#86efac;color:var(--pass)}
-.seg button.on.fail{background:#FEE2E2;border-color:#fca5a5;color:var(--overdue)}
-.seg button.on.pending{background:#FFEDD5;border-color:#fdba74;color:var(--pending)}
-.seg button.on.na{background:#F5F5F4;border-color:#d6d3d1;color:var(--na)}
-.q-extra{display:grid;gap:8px;margin-top:8px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.seg button{border:1.5px solid #a8a29e;background:#fff;color:#1C1917;border-radius:10px;padding:7px 4px;font-size:13px;font-weight:700}
+.seg button.on{color:#fff;font-weight:800;border-color:transparent}
+.seg button.on.pass{background:#15803D;border-color:#15803D;color:#FFFFFF}
+.seg button.on.fail{background:#B91C1C;border-color:#B91C1C;color:#FFFFFF}
+.seg button.on.pending{background:#D97706;border-color:#D97706;color:#FFFFFF}
+.seg button.on.na{background:#57534E;border-color:#57534E;color:#FFFFFF}
+.q-extra{display:grid;gap:8px;margin-top:6px}
+.q-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.pill-btn{border:1px solid #d6d3d1;background:#fafaf9;color:#44403c;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700}
+.pill-btn:hover{border-color:#a8a29e;background:#fff}
 .thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.thumbs:empty{display:none;margin:0}
 .thumbs img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
 .sign-wrap{border:1px dashed #d6d3d1;border-radius:12px;background:#fff;overflow:hidden}
 .sign-wrap canvas{width:100%;height:160px;display:block;touch-action:none;background:
@@ -173,6 +197,14 @@ tr.clickable:hover{background:#fafaf9}
 .row-actions{display:flex;gap:6px;flex-wrap:wrap}
 .tmpl-q{padding:10px 0;border-top:1px solid var(--line)}
 .save-dot{font-size:12px;color:var(--mute)}
+@media (max-width:720px){
+  .sec.inspect .sec-h{flex-wrap:wrap;align-items:flex-start}
+  .sec.inspect .sec-h .grow{flex:1 1 calc(100% - 78px)}
+  .sec.inspect .sec-badges{order:4;width:100%;max-width:none;margin-left:38px;justify-content:flex-start}
+  .sec.inspect .sec-chevron{order:3;margin-left:auto}
+  .sec.inspect .pill.rectify{white-space:nowrap}
+  .seg button{padding:7px 2px;font-size:12px}
+}
 @media (min-width:860px){
   .tabs{display:flex}
   .bottom-nav{display:none}
@@ -181,6 +213,8 @@ tr.clickable:hover{background:#fafaf9}
   .filters{grid-template-columns:repeat(4,1fr)}
   .estate-grid{grid-template-columns:1fr 1fr}
   .footer-grid{grid-template-columns:1fr 1fr}
+  .sec.inspect .sec-h{align-items:center}
+  .sec.inspect .sec-badges{max-width:none}
   .modal{place-items:center}
   .modal .box{border-radius:18px}
   #toast{bottom:24px}
@@ -193,8 +227,9 @@ tr.clickable:hover{background:#fafaf9}
   .print-only{display:block!important}
   .compare{max-height:none;overflow:visible}
   .compare thead th,.compare td.item,.compare th:first-child{position:static;box-shadow:none}
-  .compare-sec td,.pill,.compare tbody tr.compare-changed td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .compare tbody tr.compare-sec,.compare tbody tr.compare-item{break-inside:avoid}
+  .compare-sec td,.pill,.compare tbody tr.compare-changed td,.sec.inspect .sec-h,.q.item,.seg button.on{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .compare tbody tr.compare-sec,.compare tbody tr.compare-item,.sec.inspect,.q.item{break-inside:avoid}
+  .sec.inspect .sec-chevron,.q-actions{display:none!important}
 }
 .print-only{display:none}
 </style>
@@ -262,7 +297,7 @@ tr.clickable:hover{background:#fafaf9}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const APP_VER = "2026-12-25.3";
+const APP_VER = "2026-12-25.4";
 const SB_URL = "https://bhhpyhocacoldqiaxdql.supabase.co";
 const SB_KEY = "sb_publishable_xem6cdCls26YXIsd_ITGlw_DyXCkKqW";
 const DOMAINS = ["@snaplog.app", "@snaplog.online"];
@@ -282,6 +317,7 @@ let compareFilter = "all";
 let dashFilter = { estate: "all", risk: "all" };
 let unitFilter = { q: "", estate: "all", risk: "all", status: "all", block: "all", sort: "priority" };
 let collapsed = {};
+let noteOpen = {};
 let photoTarget = null;
 let signedUrls = {};
 let saving = 0;
@@ -994,13 +1030,24 @@ function renderChecklist(u, v){
       const a = answerOf(v.id, q.id);
       return q.input_type === "date_mmyyyy" ? !!(a && (a.service_date || a.status)) : !!(a && a.status);
     }).length;
-    const open = collapsed[s.id] ? "" : "open";
-    return `<section class="card sec" data-sec="${s.id}">
-      <button class="sec-h" data-toggle-sec="${s.id}" type="button">
-        <div class="grow"><strong>${esc(s.code)}. ${esc(s.title)}</strong><small>${esc(s.rectify_label)}</small></div>
-        <span class="pill ${answered===qs.length?"cleared":"pending"}">${answered}/${qs.length}</span>
+    const failCount = qs.filter(q => answerOf(v.id, q.id)?.status === "fail").length;
+    const pendingCount = qs.filter(q => answerOf(v.id, q.id)?.status === "pending").length;
+    const shut = !!collapsed[s.id];
+    return `<section class="card sec inspect" data-sec="${s.id}">
+      <button class="sec-h" data-toggle-sec="${s.id}" type="button" aria-expanded="${shut ? "false" : "true"}">
+        <span class="sec-num">${esc(s.code)}</span>
+        <div class="grow">
+          <strong>${esc(s.title)}</strong>
+          <div class="sec-meta">${s.rectify_label ? `<span class="pill rectify">${esc(s.rectify_label)}</span>` : ""}</div>
+        </div>
+        <div class="sec-badges">
+          <span class="pill ${answered===qs.length?"cleared":"pending"}">${answered}/${qs.length}</span>
+          ${failCount ? `<span class="pill fail">${failCount} Fail</span>` : ""}
+          ${pendingCount ? `<span class="pill pending">${pendingCount} Pending</span>` : ""}
+        </div>
+        <span class="sec-chevron" aria-hidden="true">${shut ? "▸" : "▾"}</span>
       </button>
-      <div class="sec-body" ${collapsed[s.id] ? "hidden" : ""}>
+      <div class="sec-body" ${shut ? "hidden" : ""}>
         ${qs.map(q => renderQuestion(v, s, q)).join("")}
       </div>
     </section>`;
@@ -1010,7 +1057,9 @@ function renderQuestion(v, s, q){
   const a = answerOf(v.id, q.id) || {};
   const pics = photosFor(v.id, q.id);
   const overdueSvc = q.input_type === "date_mmyyyy" && a.service_date && serviceOverdue(a.service_date);
-  return `<div class="q" data-qid="${q.id}">
+  const showNote = !!(a.item_note) || !!noteOpen[q.id];
+  const st = a.status ? `st-${a.status}` : "st-open";
+  return `<div class="q item ${st}" data-qid="${q.id}">
     <div class="prompt"><span class="code">${esc(s.code + q.code)}</span>${esc(q.prompt)}
       ${q.help_url ? ` <a class="help" href="${esc(q.help_url)}" target="_blank" rel="noopener">SCDF</a>` : ""}
     </div>
@@ -1024,13 +1073,12 @@ function renderQuestion(v, s, q){
       ${[["pass","✓ Pass"],["fail","✗ Fail"],["pending","⏳ Pending"],["na","N/A"]].map(([k,l]) => `<button type="button" data-status="${k}" data-q="${q.id}" class="${a.status===k?"on "+k:""}">${l}</button>`).join("")}
     </div>
     ${(a.status==="fail" || a.status==="pending") ? `<div class="q-extra"><div class="field"><label>Due date · ${esc(s.rectify_label)}</label><input type="date" data-due="${q.id}" value="${esc(a.due_date || "")}"></div></div>` : ""}
-    <div class="q-extra">
-      <div class="field"><label>Item note</label><input data-note="${q.id}" value="${esc(a.item_note || "")}" placeholder="Optional note"></div>
-      <div class="row-actions no-print">
-        <button class="btn sm" data-photo="${q.id}" type="button">📷 Photo</button>
-      </div>
-      <div class="thumbs">${pics.map(p => `<img data-photo-id="${p.id}" alt="" src="${esc(signedUrls[p.storage_path] || "")}">`).join("")}</div>
+    <div class="q-actions no-print">
+      ${showNote ? "" : `<button class="pill-btn" data-add-note="${q.id}" type="button">+ Note</button>`}
+      <button class="pill-btn" data-photo="${q.id}" type="button">📷 Photo</button>
     </div>
+    ${showNote ? `<div class="q-extra"><div class="field"><label>Item note</label><input data-note="${q.id}" value="${esc(a.item_note || "")}" placeholder="Optional note"></div></div>` : (a.item_note ? `<div class="print-only">Note: ${esc(a.item_note)}</div>` : "")}
+    <div class="thumbs">${pics.map(p => `<img data-photo-id="${p.id}" alt="" src="${esc(signedUrls[p.storage_path] || "")}">`).join("")}</div>
   </div>`;
 }
 function renderVisitFooter(u, v){
@@ -1100,7 +1148,18 @@ function bindUnit(){
   $$("[data-toggle-sec]").forEach(b => b.onclick = () => { collapsed[b.dataset.toggleSec] = !collapsed[b.dataset.toggleSec]; render(); });
   $$("[data-status]").forEach(b => b.onclick = () => setStatus(b.dataset.q, b.dataset.status));
   $$("[data-due]").forEach(inp => inp.onchange = () => patchAnswer(inp.dataset.due, { due_date: inp.value || null }));
-  $$("[data-note]").forEach(inp => inp.onchange = () => patchAnswer(inp.dataset.note, { item_note: inp.value || null }));
+  $$("[data-add-note]").forEach(b => b.onclick = () => {
+    noteOpen[b.dataset.addNote] = true;
+    render();
+    const inp = $(`[data-note="${CSS.escape(b.dataset.addNote)}"]`);
+    if(inp) inp.focus();
+  });
+  $$("[data-note]").forEach(inp => inp.onchange = async () => {
+    const val = inp.value.trim();
+    if(!val) delete noteOpen[inp.dataset.note];
+    await patchAnswer(inp.dataset.note, { item_note: val || null });
+    if(!val) render();
+  });
   $$("[data-svc]").forEach(inp => inp.onchange = () => patchAnswer(inp.dataset.svc, { service_date: inp.value || null }));
   $$("[data-photo]").forEach(b => b.onclick = () => { photoTarget = b.dataset.photo; $("#photo-input").click(); });
   $$("[data-photo-id]").forEach(img => img.onclick = () => openLightbox(img.dataset.photoId));
