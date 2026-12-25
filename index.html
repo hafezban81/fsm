@@ -157,9 +157,6 @@ tr.clickable:hover{background:#fafaf9}
 .q-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .pill-btn{border:1px solid #d6d3d1;background:#fafaf9;color:#44403c;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700}
 .pill-btn:hover{border-color:#a8a29e;background:#fff}
-.pill-btn.due{border-color:#fecaca;background:#fff7f7;color:#B91C1C}
-.pill-btn.due.overdue{background:#FEE2E2;border-color:#fca5a5;color:#991B1B}
-.due-edit{padding:5px 8px;border:1px solid #d6d3d1;border-radius:9px;background:#fff;font-size:12px;max-width:148px}
 .thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .thumbs:empty{display:none;margin:0}
 .thumbs img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
@@ -304,7 +301,7 @@ tr.clickable:hover{background:#fafaf9}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const APP_VER = "2026-12-25.5";
+const APP_VER = "2026-12-25.6";
 const TEMPLATE_CACHE_KEY = "fsm_template_cache";
 const SB_URL = "https://bhhpyhocacoldqiaxdql.supabase.co";
 const SB_KEY = "sb_publishable_xem6cdCls26YXIsd_ITGlw_DyXCkKqW";
@@ -326,7 +323,6 @@ let dashFilter = { estate: "all", risk: "all" };
 let unitFilter = { q: "", estate: "all", risk: "all", status: "all", block: "all", sort: "priority" };
 let collapsed = {};
 let noteOpen = {};
-let dueOpen = {};
 let photoTarget = null;
 let signedUrls = {};
 let saving = 0;
@@ -1118,7 +1114,6 @@ function renderQuestion(v, s, q){
   const showNote = !!(a.item_note) || !!noteOpen[q.id];
   const needsDue = a.status === "fail" || a.status === "pending";
   const due = needsDue ? (a.due_date || dueDateFor(s, v.visit_date)) : "";
-  const dueOverdue = !!(due && due < todayISO());
   const st = a.status ? `st-${a.status}` : "st-open";
   return `<div class="q item ${st}" data-qid="${q.id}">
     <div class="prompt"><span class="code">${esc(s.code + q.code)}</span>${esc(q.prompt)}
@@ -1136,8 +1131,6 @@ function renderQuestion(v, s, q){
     <div class="q-actions no-print">
       ${showNote ? "" : `<button class="pill-btn" data-add-note="${q.id}" type="button">+ Note</button>`}
       <button class="pill-btn" data-photo="${q.id}" type="button">📷 Photo</button>
-      ${needsDue ? `<button class="pill-btn due${dueOverdue ? " overdue" : ""}" data-due-toggle="${q.id}" type="button">📅 Rectify by ${esc(fmtDate(due))}</button>` : ""}
-      ${needsDue && dueOpen[q.id] ? `<input class="due-edit" type="date" data-due="${q.id}" value="${esc(due || "")}" aria-label="Override rectify-by date">` : ""}
     </div>
     ${showNote ? `<div class="q-extra"><div class="field"><label>Item note</label><input data-note="${q.id}" value="${esc(a.item_note || "")}" placeholder="Optional note"></div></div>` : (a.item_note ? `<div class="print-only">Note: ${esc(a.item_note)}</div>` : "")}
     <div class="thumbs">${pics.map(p => `<img data-photo-id="${p.id}" alt="" src="${esc(signedUrls[p.storage_path] || "")}">`).join("")}</div>
@@ -1209,19 +1202,6 @@ function bindUnit(){
   const ex = $("#btn-export-unit"); if(ex) ex.onclick = exportUnit;
   $$("[data-toggle-sec]").forEach(b => b.onclick = () => { collapsed[b.dataset.toggleSec] = !collapsed[b.dataset.toggleSec]; render(); });
   $$("[data-status]").forEach(b => b.onclick = () => setStatus(b.dataset.q, b.dataset.status));
-  $$("[data-due-toggle]").forEach(b => b.onclick = () => {
-    const id = b.dataset.dueToggle;
-    dueOpen[id] = !dueOpen[id];
-    render();
-    if(dueOpen[id]){
-      const inp = $(`[data-due="${CSS.escape(id)}"]`);
-      if(inp){ inp.focus(); if(inp.showPicker) try{ inp.showPicker(); }catch(_){} }
-    }
-  });
-  $$("[data-due]").forEach(inp => inp.onchange = async () => {
-    await patchAnswer(inp.dataset.due, { due_date: inp.value || null });
-    render();
-  });
   $$("[data-add-note]").forEach(b => b.onclick = () => {
     noteOpen[b.dataset.addNote] = true;
     render();
