@@ -90,9 +90,10 @@ main{max-width:1120px;margin:0 auto;padding:14px 12px calc(88px + var(--safe-b))
 .pill.overdue{background:#FEE2E2;color:var(--overdue)}
 .pill.soon{background:#FFEDD5;color:var(--soon)}
 .pill.pending{background:#FFEDD5;color:var(--pending)}
-.pill.pass,.pill.cleared{background:#DCFCE7;color:var(--pass)}
+.pill.pass,.pill.cleared,.pill.no{background:#DCFCE7;color:var(--pass)}
 .pill.fail{background:#FEE2E2;color:var(--overdue)}
 .pill.na{background:var(--vac-bg);color:var(--na)}
+.pill.yes{background:#E2E8F0;color:#334155}
 .pill.open{background:#FFEDD5;color:var(--pending)}
 .unit-card,.find-card,.sched-card{padding:12px 14px;margin-bottom:8px;cursor:pointer}
 .unit-card .top,.find-card .top,.sched-card .top{display:flex;gap:8px;align-items:flex-start}
@@ -135,24 +136,30 @@ tr.clickable:hover{background:#fafaf9}
 .q.item{padding:8px 12px 8px 10px;border-left:4px solid #e7e5e4}
 .q.item .prompt{font-size:14px;line-height:1.35}
 .q.item .field input{padding:8px 10px}
-.q.item.st-pass{border-left-color:#15803D}
+.q.item.st-pass,.q.item.st-no{border-left-color:#15803D}
 .q.item.st-fail{border-left-color:#B91C1C}
 .q.item.st-pending{border-left-color:#D97706}
 .q.item.st-na{border-left-color:#57534E}
+.q.item.st-yes{border-left-color:#334155}
 .q .prompt{font-weight:600}
 .q .code{color:var(--accent);font-weight:750;margin-right:6px}
 .help{font-size:12px}
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
-.seg button{border:1.5px solid #a8a29e;background:#fff;color:#1C1917;border-radius:10px;padding:7px 4px;font-size:13px;font-weight:700}
+.seg.cols-3{grid-template-columns:repeat(3,1fr)}
+.seg button{border:1.5px solid #a8a29e;background:#fff;color:#1C1917;border-radius:10px;padding:7px 4px;font-size:13px;font-weight:700;line-height:1.2}
 .seg button.on{color:#fff;font-weight:800;border-color:transparent}
-.seg button.on.pass{background:#15803D;border-color:#15803D;color:#FFFFFF}
+.seg button.on.pass,.seg button.on.no{background:#15803D;border-color:#15803D;color:#FFFFFF}
 .seg button.on.fail{background:#B91C1C;border-color:#B91C1C;color:#FFFFFF}
 .seg button.on.pending{background:#D97706;border-color:#D97706;color:#FFFFFF}
 .seg button.on.na{background:#57534E;border-color:#57534E;color:#FFFFFF}
+.seg button.on.yes{background:#334155;border-color:#334155;color:#FFFFFF}
 .q-extra{display:grid;gap:8px;margin-top:6px}
 .q-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .pill-btn{border:1px solid #d6d3d1;background:#fafaf9;color:#44403c;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700}
 .pill-btn:hover{border-color:#a8a29e;background:#fff}
+.pill-btn.due{border-color:#fecaca;background:#fff7f7;color:#B91C1C}
+.pill-btn.due.overdue{background:#FEE2E2;border-color:#fca5a5;color:#991B1B}
+.due-edit{padding:5px 8px;border:1px solid #d6d3d1;border-radius:9px;background:#fff;font-size:12px;max-width:148px}
 .thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .thumbs:empty{display:none;margin:0}
 .thumbs img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
@@ -297,7 +304,8 @@ tr.clickable:hover{background:#fafaf9}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const APP_VER = "2026-12-25.4";
+const APP_VER = "2026-12-25.5";
+const TEMPLATE_CACHE_KEY = "fsm_template_cache";
 const SB_URL = "https://bhhpyhocacoldqiaxdql.supabase.co";
 const SB_KEY = "sb_publishable_xem6cdCls26YXIsd_ITGlw_DyXCkKqW";
 const DOMAINS = ["@snaplog.app", "@snaplog.online"];
@@ -318,6 +326,7 @@ let dashFilter = { estate: "all", risk: "all" };
 let unitFilter = { q: "", estate: "all", risk: "all", status: "all", block: "all", sort: "priority" };
 let collapsed = {};
 let noteOpen = {};
+let dueOpen = {};
 let photoTarget = null;
 let signedUrls = {};
 let saving = 0;
@@ -344,12 +353,59 @@ function fmtServiceDate(raw){
   if(/^\d{4}-\d{2}-\d{2}/.test(raw)) return fmtMonth(String(raw).slice(0,7));
   return String(raw);
 }
-function statusPill(status){
+function inputTypeLabel(type){
+  return ({
+    status: "Pass / Fail",
+    yes_no: "Yes / No (screening)",
+    hazard: "Hazard (No = OK, Yes = Issue)",
+    date_mmyyyy: "Servicing Date (MM/YYYY)"
+  })[type] || type || "Pass / Fail";
+}
+function statusChoices(q){
+  if(q?.input_type === "yes_no") return [["yes","Yes"],["no","No"],["na","N/A"]];
+  if(q?.input_type === "hazard") return [["pass","✓ No (OK)"],["fail","✗ Yes (Issue)"],["pending","⏳ Pending"],["na","N/A"]];
+  return [["pass","✓ Pass"],["fail","✗ Fail"],["pending","⏳ Pending"],["na","N/A"]];
+}
+function statusMeta(status, q){
+  if(!status) return null;
+  if(q?.input_type === "yes_no"){
+    return ({ yes:["yes","Yes"], no:["no","No"], na:["na","N/A"], pass:["pass","✓ Pass"], fail:["fail","✗ Fail"], pending:["pending","Pending"] })[status] || null;
+  }
+  if(q?.input_type === "hazard"){
+    return ({ pass:["pass","✓ No (OK)"], fail:["fail","✗ Yes (Issue)"], pending:["pending","Pending"], na:["na","N/A"] })[status] || null;
+  }
+  return ({ pass:["pass","✓ Pass"], fail:["fail","✗ Fail"], pending:["pending","Pending"], na:["na","N/A"], yes:["yes","Yes"], no:["no","No"] })[status] || null;
+}
+function statusPill(status, q){
   if(!status) return `<span class="pill dash">—</span>`;
-  const map = { pass:["pass","✓ Pass"], fail:["fail","✗ Fail"], pending:["pending","Pending"], na:["na","N/A"] };
-  const m = map[status];
+  const m = statusMeta(status, q);
   if(!m) return `<span class="pill dash">${esc(status)}</span>`;
   return `<span class="pill ${m[0]}">${m[1]}</span>`;
+}
+function statusText(status, q){
+  const m = statusMeta(status, q);
+  if(!m) return status || "";
+  return m[1].replace(/^✓\s*/, "").replace(/^✗\s*/, "").replace(/^⏳\s*/, "");
+}
+function invalidateTemplateCache(){
+  try{
+    const raw = localStorage.getItem(TEMPLATE_CACHE_KEY);
+    if(!raw){
+      localStorage.setItem("fsm_app_ver", APP_VER);
+      return;
+    }
+    const cached = JSON.parse(raw);
+    if(!cached || cached.ver !== APP_VER) localStorage.removeItem(TEMPLATE_CACHE_KEY);
+    localStorage.setItem("fsm_app_ver", APP_VER);
+  }catch(_){
+    try{ localStorage.removeItem(TEMPLATE_CACHE_KEY); localStorage.setItem("fsm_app_ver", APP_VER); }catch(__){}
+  }
+}
+function writeTemplateCache(){
+  try{
+    localStorage.setItem(TEMPLATE_CACHE_KEY, JSON.stringify({ ver: APP_VER, sections, questions }));
+    localStorage.setItem("fsm_app_ver", APP_VER);
+  }catch(_){}
 }
 function serviceDatePill(raw){
   if(!raw) return "";
@@ -494,6 +550,7 @@ async function fetchAll(table, order){
   return data || [];
 }
 async function loadAll(){
+  invalidateTemplateCache();
   const [s, q, u, v, a, p] = await Promise.all([
     fetchAll("fsm_sections", "sort_order"),
     fetchAll("fsm_questions", "sort_order"),
@@ -503,6 +560,7 @@ async function loadAll(){
     fetchAll("fsm_photos")
   ]);
   sections = s; questions = q; units = u; visits = v; answers = a; photos = p;
+  writeTemplateCache();
 }
 async function lookupFsmUser(email){
   const { data, error } = await sb.from("fsm_users").select("*").ilike("email", email).maybeSingle();
@@ -843,7 +901,7 @@ function findCard(f, servicing, kind){
     </div>
     <div style="margin-top:8px"><span class="code">${esc((f.section?.code||"") + (f.question?.code||""))}</span> ${esc(f.question?.prompt || "")}</div>
     <div class="meta">
-      <span class="pill ${st}">${servicing ? "Servicing overdue" : (f.answer.status === "fail" ? "Fail" : "Pending")}</span>
+      <span class="pill ${st}">${servicing ? "Servicing overdue" : (f.answer.status === "fail" ? (f.question?.input_type === "hazard" ? "Yes (Issue)" : "Fail") : "Pending")}</span>
       <span>${servicing ? "Last service " + fmtMonth(due) : "Due " + fmtDate(due)}</span>
       <span>${esc(days)}</span>
     </div>
@@ -920,7 +978,7 @@ function renderTemplate(){
         ${qs.map(q => `<div class="q tmpl-q">
           <div><span class="code">${esc(s.code + q.code)}</span>${esc(q.prompt)} ${q.active ? "" : `<span class="pill na">Inactive</span>`}</div>
           <div class="meta">
-            <span>${q.input_type === "date_mmyyyy" ? "Month / year" : "Pass / Fail"}</span>
+            <span>${esc(inputTypeLabel(q.input_type))}</span>
             ${q.help_url ? `<a class="help" href="${esc(q.help_url)}" target="_blank" rel="noopener">SCDF reference</a>` : ""}
           </div>
           <div class="row-actions" style="margin-top:8px">
@@ -993,11 +1051,11 @@ function compareCell(q, v){
   if(q.input_type === "date_mmyyyy"){
     const bits = [];
     if(a?.service_date) bits.push(serviceDatePill(a.service_date));
-    if(a?.status) bits.push(statusPill(a.status));
+    if(a?.status) bits.push(statusPill(a.status, q));
     if(!bits.length) bits.push(statusPill(null));
     return `<td class="val">${bits.join(" ")}</td>`;
   }
-  return `<td class="val">${statusPill(a?.status)}</td>`;
+  return `<td class="val">${statusPill(a?.status, q)}</td>`;
 }
 function renderCompare(u, vs){
   const secs = sections.slice().sort((a,b) => a.sort_order - b.sort_order);
@@ -1058,24 +1116,28 @@ function renderQuestion(v, s, q){
   const pics = photosFor(v.id, q.id);
   const overdueSvc = q.input_type === "date_mmyyyy" && a.service_date && serviceOverdue(a.service_date);
   const showNote = !!(a.item_note) || !!noteOpen[q.id];
+  const needsDue = a.status === "fail" || a.status === "pending";
+  const due = needsDue ? (a.due_date || dueDateFor(s, v.visit_date)) : "";
+  const dueOverdue = !!(due && due < todayISO());
   const st = a.status ? `st-${a.status}` : "st-open";
   return `<div class="q item ${st}" data-qid="${q.id}">
     <div class="prompt"><span class="code">${esc(s.code + q.code)}</span>${esc(q.prompt)}
       ${q.help_url ? ` <a class="help" href="${esc(q.help_url)}" target="_blank" rel="noopener">SCDF</a>` : ""}
     </div>
-    <div class="print-only q-print-status">${q.input_type === "date_mmyyyy" && a.service_date ? serviceDatePill(a.service_date) + " " : ""}${statusPill(a.status)}</div>
+    <div class="print-only q-print-status">${q.input_type === "date_mmyyyy" && a.service_date ? serviceDatePill(a.service_date) + " " : ""}${statusPill(a.status, q)}${needsDue && due ? ` · Rectify by ${esc(fmtDate(due))}` : ""}</div>
     ${q.input_type === "date_mmyyyy" ? `
       <div class="q-extra">
         <div class="field"><label>Last service (YYYY-MM)</label><input type="month" data-svc="${q.id}" value="${esc(a.service_date || "")}"></div>
         ${overdueSvc ? `<span class="pill overdue">Overdue (&gt;12m)</span>` : (a.service_date ? `<span class="pill pass">Within 12 months</span>` : "")}
       </div>` : ""}
-    <div class="seg">
-      ${[["pass","✓ Pass"],["fail","✗ Fail"],["pending","⏳ Pending"],["na","N/A"]].map(([k,l]) => `<button type="button" data-status="${k}" data-q="${q.id}" class="${a.status===k?"on "+k:""}">${l}</button>`).join("")}
+    <div class="seg${q.input_type === "yes_no" ? " cols-3" : ""}">
+      ${statusChoices(q).map(([k,l]) => `<button type="button" data-status="${k}" data-q="${q.id}" class="${a.status===k?"on "+k:""}">${l}</button>`).join("")}
     </div>
-    ${(a.status==="fail" || a.status==="pending") ? `<div class="q-extra"><div class="field"><label>Due date · ${esc(s.rectify_label)}</label><input type="date" data-due="${q.id}" value="${esc(a.due_date || "")}"></div></div>` : ""}
     <div class="q-actions no-print">
       ${showNote ? "" : `<button class="pill-btn" data-add-note="${q.id}" type="button">+ Note</button>`}
       <button class="pill-btn" data-photo="${q.id}" type="button">📷 Photo</button>
+      ${needsDue ? `<button class="pill-btn due${dueOverdue ? " overdue" : ""}" data-due-toggle="${q.id}" type="button">📅 Rectify by ${esc(fmtDate(due))}</button>` : ""}
+      ${needsDue && dueOpen[q.id] ? `<input class="due-edit" type="date" data-due="${q.id}" value="${esc(due || "")}" aria-label="Override rectify-by date">` : ""}
     </div>
     ${showNote ? `<div class="q-extra"><div class="field"><label>Item note</label><input data-note="${q.id}" value="${esc(a.item_note || "")}" placeholder="Optional note"></div></div>` : (a.item_note ? `<div class="print-only">Note: ${esc(a.item_note)}</div>` : "")}
     <div class="thumbs">${pics.map(p => `<img data-photo-id="${p.id}" alt="" src="${esc(signedUrls[p.storage_path] || "")}">`).join("")}</div>
@@ -1147,7 +1209,19 @@ function bindUnit(){
   const ex = $("#btn-export-unit"); if(ex) ex.onclick = exportUnit;
   $$("[data-toggle-sec]").forEach(b => b.onclick = () => { collapsed[b.dataset.toggleSec] = !collapsed[b.dataset.toggleSec]; render(); });
   $$("[data-status]").forEach(b => b.onclick = () => setStatus(b.dataset.q, b.dataset.status));
-  $$("[data-due]").forEach(inp => inp.onchange = () => patchAnswer(inp.dataset.due, { due_date: inp.value || null }));
+  $$("[data-due-toggle]").forEach(b => b.onclick = () => {
+    const id = b.dataset.dueToggle;
+    dueOpen[id] = !dueOpen[id];
+    render();
+    if(dueOpen[id]){
+      const inp = $(`[data-due="${CSS.escape(id)}"]`);
+      if(inp){ inp.focus(); if(inp.showPicker) try{ inp.showPicker(); }catch(_){} }
+    }
+  });
+  $$("[data-due]").forEach(inp => inp.onchange = async () => {
+    await patchAnswer(inp.dataset.due, { due_date: inp.value || null });
+    render();
+  });
   $$("[data-add-note]").forEach(b => b.onclick = () => {
     noteOpen[b.dataset.addNote] = true;
     render();
@@ -1212,13 +1286,32 @@ async function startVisit(){
   toast(prev ? "Follow-up visit created from last answers" : "Inspection started");
   render();
 }
+function unanswered(a){ return !a || !a.status; }
+async function autoNaDependents(q, status){
+  if(!q || status !== "no" || q.input_type !== "yes_no") return;
+  const s = secById(q.section_id);
+  if(!s) return;
+  let codes = [];
+  if(String(s.code) === "1" && q.code === "a") codes = ["b","c"];
+  if(String(s.code) === "2" && q.code === "a") codes = ["b"];
+  if(!codes.length) return;
+  const v = currentVisit(); if(!v) return;
+  for(const code of codes){
+    const dep = questions.find(x => x.section_id === s.id && x.code === code && x.active);
+    if(!dep) continue;
+    if(!unanswered(answerOf(v.id, dep.id))) continue;
+    await patchAnswer(dep.id, { status: "na", due_date: null });
+  }
+}
 async function setStatus(qid, status){
   const v = currentVisit(); if(!v) return;
   const q = qById(qid); const s = q ? secById(q.section_id) : null;
   const patch = { status };
-  if(status === "fail" || status === "pending") patch.due_date = dueDateFor(s, v.visit_date);
+  const needsDue = (status === "fail" || status === "pending") && q?.input_type !== "yes_no";
+  if(needsDue) patch.due_date = dueDateFor(s, v.visit_date);
   else patch.due_date = null;
   await patchAnswer(qid, patch);
+  await autoNaDependents(q, status);
   render();
 }
 async function patchAnswer(qid, patch){
@@ -1439,7 +1532,7 @@ function editQuestionModal(id){
       <div class="field"><label>Code</label><input id="m-code" value="${esc(q.code)}" placeholder="a"></div>
       <div class="field"><label>Question</label><textarea id="m-prompt" rows="3">${esc(q.prompt)}</textarea></div>
       <div class="field"><label>Help URL</label><input id="m-help" value="${esc(q.help_url || "")}"></div>
-      <div class="field"><label>Input type</label><select id="m-type"><option value="status" ${q.input_type==="status"?"selected":""}>Pass / Fail</option><option value="date_mmyyyy" ${q.input_type==="date_mmyyyy"?"selected":""}>Month / year</option></select></div>
+      <div class="field"><label>Input type</label><select id="m-type">${["status","yes_no","hazard","date_mmyyyy"].map(t => `<option value="${t}" ${q.input_type===t?"selected":""}>${esc(inputTypeLabel(t))}</option>`).join("")}</select></div>
       <div class="field"><label>Sort order</label><input id="m-sort" type="number" value="${q.sort_order}"></div>
       <label class="check"><input type="checkbox" id="m-act" ${q.active?"checked":""}> Active</label>
       <div class="row-actions"><button class="btn primary" id="m-save" type="button">Save</button><button class="btn" id="m-cancel" type="button">Cancel</button></div>
@@ -1520,7 +1613,7 @@ async function exportSummary(){
     const findRows = [["Estate","Building","Unit","Company","Risk","Section","Question","Status","Due date"]];
     for(const f of allFindings()){
       if(!list.includes(f.unit)) continue;
-      findRows.push([f.unit.estate, f.unit.building, f.unit.unit_no, f.unit.company_name, riskLabel(f.unit), (f.section?.code||"")+(f.question?.code||""), f.question?.prompt || "", f.answer.status, f.answer.due_date || ""]);
+      findRows.push([f.unit.estate, f.unit.building, f.unit.unit_no, f.unit.company_name, riskLabel(f.unit), (f.section?.code||"")+(f.question?.code||""), f.question?.prompt || "", statusText(f.answer.status, f.question), f.answer.due_date || ""]);
     }
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summary), "Summary");
@@ -1543,8 +1636,8 @@ async function exportUnit(){
       rows.push([s?.title || "", (s?.code||"") + q.code, q.prompt, ...vs.map(v => {
         const a = answerOf(v.id, q.id);
         if(!a) return "";
-        if(q.input_type === "date_mmyyyy") return [a.status, a.service_date].filter(Boolean).join(" ");
-        return [a.status, a.due_date, a.item_note].filter(Boolean).join(" | ");
+        if(q.input_type === "date_mmyyyy") return [statusText(a.status, q), a.service_date].filter(Boolean).join(" ");
+        return [statusText(a.status, q), a.due_date, a.item_note].filter(Boolean).join(" | ");
       })]);
     }
     const info = [
@@ -1583,6 +1676,7 @@ $("#btn-apps").onclick = () => {
 window.addEventListener("hashchange", () => { if(me){ readHash(); render(); } });
 
 (async function boot(){
+  invalidateTemplateCache();
   if(!window.supabase){
     showLogin("Could not load the database library. Check your connection.");
     return;

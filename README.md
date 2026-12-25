@@ -20,7 +20,7 @@ Sister apps: [SnapLog](https://snaplog.online) and [Photos](https://photos.snapl
 
 - Management dashboard for coverage, high-risk progress, open findings, overdue rectifications, and extinguisher / hosereel servicing alerts
 - Unit directory for SMIE (Sin Ming) and AMK Pk1, with risk tiers High / Middle / Low / Vacant-Unchecked
-- On-site checklist for the 9 inspection sections, with Pass / Fail / Pending / N/A, due dates, photos, and follow-up visits
+- On-site checklist for the 9 inspection sections, with Pass / Fail / Pending / N/A, Yes / No screening, hazard checks (No = OK, Yes = Issue), due dates, photos, and follow-up visits
 - Follow-up tracker and revisit schedule
 - Editable checklist template
 - Print / PDF and Excel export
